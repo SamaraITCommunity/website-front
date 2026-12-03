@@ -1,0 +1,54 @@
+.main {
+  --application-surface: light-dark(#fff, #142735);
+  --application-border: light-dark(#d9e4ec, #2b4658);
+  --application-text: light-dark(#112636, #f1f7fc);
+  --application-muted: light-dark(#496274, #b0c7d8);
+  display: grid; gap: 30px; margin-block: 30px;
+}
+.form, .card {
+  display: grid; gap: 14px; justify-items: start; padding: 24px;
+  border: 1px solid var(--application-border); border-radius: 8px; background: var(--application-surface); color: var(--application-text);
+}
+.form { width: min(100%, 720px); }
+.shortForm { width: min(100%, 560px); }
+.field, .formSection { display: grid; width: 100%; gap: 7px; }
+.field label, .fieldLabel { font-size: 14px; font-weight: 600; }
+.field input, .field textarea, .targetTrigger {
+  width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--application-border);
+  border-radius: 6px; background: var(--bg); color: var(--application-text); font: inherit; font-size: 16px;
+}
+.targetTrigger { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.targetTrigger[data-placeholder], .field :is(input, textarea)::placeholder { color: var(--application-muted); opacity: 1; }
+.targetTrigger svg { display: block; color: var(--link); }
+.field textarea { min-height: 96px; resize: vertical; }
+.field [aria-invalid='true'] { border-color: light-dark(#c84559, #fc8799); }
+.error { color: light-dark(#a52f45, #ffacba); font-size: 13px; }
+.formSection { gap: 14px; }
+.formSection + .formSection { border-top: 1px solid var(--application-border); padding-top: 14px; }
+.formSection h2 { display: flex; align-items: center; gap: 8px; font-size: 23px; font-weight: 600; }
+.formSection > p, .field > p { font-size: 13px; color: var(--application-muted); }
+.submit { border-radius: 6px; padding: 10px 16px; }
+.form .submit, .card .submit { min-height: 43px; padding-inline: 16px; }
+.textLink { padding: 0; border: 0; background: transparent; color: var(--link); font-size: 14px; font-weight: 600; text-align: left; }
+
+.tabs, .statusRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tabs button { padding: 10px 14px; border: 0; border-radius: 5px; background: var(--soft); color: var(--link); font-size: 14px; font-weight: 600; }
+.tabs button[aria-pressed='true'] { background: var(--accent); color: #0b2233; }
+.cards { display: grid; gap: 12px; width: min(100%, 930px); }
+.card { gap: 12px; }
+.card h2 { font-size: 23px; font-weight: 600; }
+.card p { font-size: 14px; color: var(--application-muted); }
+.status { padding: 7px 10px; border-radius: 4px; background: var(--soft); color: var(--link); font-size: 12px; font-weight: 600; }
+.status[data-status='approved'] { background: var(--partner-bg); color: var(--partner-text); }
+.status[data-status='rejected'] { background: light-dark(#fbe6e8, #4a2d37); color: light-dark(#9e3246, #ffb8c2); }
+.status:is([data-status='past'], [data-status='withdrawn'], [data-status='cancelled']) { background: light-dark(#e8eef3, #263d4e); color: var(--application-muted); }
+.contact { display: grid; gap: 6px; width: 100%; padding-top: 12px; border-top: 1px solid var(--application-border); }
+.contact strong { font-size: 14px; font-weight: 600; }
+.dialog { width: min(100% - 32px, 480px); padding: 0; border: 0; border-radius: 8px; background: transparent; }
+.dialog::backdrop { background: rgb(11 24 35 / 60%); }
+
+@media (max-width: 640px) {
+  .main { gap: 24px; margin-block: 24px; }
+  .form, .card { padding: 18px; }
+  .card h2, .formSection h2 { font-size: 21px; }
+}

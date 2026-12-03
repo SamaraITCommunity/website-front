@@ -1,0 +1,73 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.dialog[open] {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+:global(html):has(.dialog[open]) { overflow: hidden; }
+
+.top, .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top { justify-content: space-between; }
+
+.actions .close {
+  border-radius: 6px;
+  background: light-dark(#e4f2fc, #1c384d);
+  color: var(--link);
+}
+
+.hero {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: var(--hero);
+  color: var(--hero-text);
+  border-radius: 12px;
+}
+
+.hero h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+}
+
+.mark { flex: none; }
+.hero p { color: var(--hero-muted); }
+
+.panel {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid light-dark(#d9e4ec, #2b4658);
+  border-radius: 8px;
+  background: light-dark(#fff, #142735);
+}
+
+.panel h3 { font-size: 21px; font-weight: 600; }
+.panel p { max-width: 325px; color: var(--muted); }
+.panel a { font-size: 14px; font-weight: 600; }
+.panel a[href='/sitconf'] { font-weight: 500; }
+.profileLink { display: inline-flex; align-items: center; gap: 8px; }

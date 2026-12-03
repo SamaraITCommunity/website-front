@@ -1,0 +1,47 @@
+.main {
+  --profile-surface: light-dark(#fff, #142735);
+  --profile-border: light-dark(#d9e4ec, #2b4658);
+  --profile-text: light-dark(#112636, #f1f7fc);
+  --profile-muted: light-dark(#496274, #b0c7d8);
+  display: grid;
+  gap: 30px;
+  margin-block: 30px;
+}
+
+.sections { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sections a, .sections button { padding: 8px 11px; border: 0; border-radius: 4px; background: transparent; color: var(--link); font-size: 13px; font-weight: 600; }
+.sections a[aria-current='page'] { background: var(--soft); }
+.sections button:disabled { cursor: default; opacity: .7; }
+
+.form {
+  display: grid; gap: 14px; justify-items: start; width: min(100%, 720px);
+  padding: 24px; border: 1px solid var(--profile-border); border-radius: 8px; background: var(--profile-surface); color: var(--profile-text);
+}
+.photoRow { display: flex; align-items: center; gap: 14px; }
+.avatar { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 8px; background: var(--soft); color: var(--link); font-size: 24px; font-weight: 600; object-fit: cover; }
+.photoInfo { display: grid; gap: 7px; }
+.photoInfo strong { font-size: 16px; font-weight: 600; }
+.photoInfo p { font-size: 13px; color: var(--profile-muted); }
+.photoActions { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.field { display: grid; gap: 7px; width: 100%; }
+.fieldLabel { font-size: 14px; font-weight: 600; }
+.field input, .field textarea, .profession {
+  width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--profile-border); border-radius: 6px;
+  background: var(--bg); color: var(--profile-text); font: inherit; font-size: 16px;
+}
+.field :is(input, textarea)[readonly] { background: var(--profile-surface); }
+.field textarea { resize: vertical; min-height: 96px; }
+.field :is(input, textarea)[aria-invalid='true'] { border-color: light-dark(#c84559, #fc8799); }
+.profession { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+.profession[data-state='open'] { border-color: var(--accent); }
+.profession svg { display: block; color: var(--link); }
+.form .primary { padding: 10px 14px; border-radius: 6px; min-height: 43px; }
+.textButton, .secondaryText { padding: 0; border: 0; background: transparent; color: var(--link); font-size: 14px; font-weight: 600; }
+.secondaryText { color: var(--profile-muted); font-weight: 500; }
+.error { color: light-dark(#a52f45, #ffacba); font-size: 13px; }
+.status { color: var(--link); font-size: 14px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .main { gap: 24px; margin-block: 24px; }
+  .form { padding: 18px; }
+}

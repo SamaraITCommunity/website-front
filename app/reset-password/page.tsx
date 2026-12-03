@@ -1,0 +1,10 @@
+import type { Metadata } from 'next'
+import { loginReturnPath } from '../../lib/login-mock'
+import { ResetPasswordForm } from './reset-password-form'
+
+export const metadata: Metadata = { title: 'Установить новый пароль · SITC' }
+
+export default async function ResetPasswordPage({ searchParams }: PageProps<'/reset-password'>) {
+  const params = await searchParams
+  return <ResetPasswordForm token={typeof params.token === 'string' ? params.token : null} returnTo={loginReturnPath(params.returnTo)} />
+}

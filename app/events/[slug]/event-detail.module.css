@@ -1,0 +1,92 @@
+.main { display: grid; gap: 30px; margin-block: 26px 30px; }
+.hero { display: grid; gap: 24px; align-items: center; padding: 32px; border-radius: 12px; background: var(--hero); color: var(--hero-text); }
+.conferenceHero { grid-template-columns: minmax(0, 1fr) min(28%, 335px); }
+.heroBody { display: grid; gap: 14px; justify-items: start; }
+.hero h1 { display: flex; align-items: center; gap: 16px; font-size: clamp(42px, 4.35vw, 62px); line-height: 1.12; }
+.hero h1 svg { flex: none; }
+.hero p { color: var(--hero-muted); font-size: 16px; }
+.hero time { font-size: 17px; font-weight: 600; }
+.status { padding: 8px 12px; border-radius: 5px; background: #e4f2fc; color: #145985; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.conferenceLogo { display: block; width: 100%; height: 160px; object-fit: contain; border-radius: 6px; }
+.jumpLinks, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 23px; }
+.jumpLinks a, .textLink { font-size: 14px; font-weight: 600; }
+.actions { gap: 10px; }
+.primary, .secondary {
+  display: inline-flex; align-items: center; gap: 4px; justify-self: start;
+  min-height: 44px; padding: 10px 14px; border: 0; border-radius: 5px;
+  background: var(--accent); color: #0b2233; font-size: 14px; font-weight: 600;
+}
+.secondary { background: #1c384d; color: #8ed4ff; border: 1px solid #386685; }
+@media (hover: hover) {
+  .primary:hover, .secondary:hover { box-shadow: 0 4px 12px rgb(11 34 51 / 25%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .primary, .secondary { transition: filter 160ms ease, box-shadow 170ms ease; }
+}
+
+.section { display: grid; gap: 15px; scroll-margin-top: 20px; }
+.section h2 { display: flex; align-items: center; gap: 11px; font-size: 32px; line-height: 1.15; }
+.panel {
+  display: grid; align-content: start; justify-items: start; gap: 12px;
+  padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+}
+.panel h3 { font-size: 19px; font-weight: 600; }
+.panel p, .sectionCopy { color: var(--muted); font-size: 15px; line-height: 1.4; }
+.aboutPanel { position: relative; }
+.aboutPanel h3 { font-size: 25px; }
+.corner { position: absolute; right: 12px; bottom: 8px; width: 5px; height: 5px; background: #54a6e6; box-shadow: 5px 0 #2684be, 0 -5px #8ed4ff, 5px -5px #54a6e6, 5px -10px #8ed4ff; }
+
+.threeColumns, .people, .team, .partners { display: grid; gap: 16px; align-items: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.partners { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.person { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 12px; }
+.person img { width: 88px; height: 88px; border-radius: 6px; object-fit: cover; }
+.person div { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.partner { justify-items: stretch; }
+.partner img { width: 100%; height: 75px; padding-block: 8px; object-fit: contain; border-radius: 5px; background: white; }
+.partner h3 { font-size: 15px; overflow-wrap: anywhere; }
+.schedule { margin: 0; padding-block: 16px; gap: 0; list-style: none; justify-items: stretch; }
+.schedule li { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 15px; padding-block: 12px; }
+.schedule li + li, .faq div + div { border-top: 1px solid var(--line); }
+.schedule li > div { display: grid; gap: 7px; }
+.schedule time { color: var(--link); font-size: 14px; font-weight: 700; }
+.schedule h3 { font-size: 21px; }
+.schedule .speakerName { color: var(--text); font-weight: 600; }
+.faq { gap: 0; justify-items: stretch; padding-block: 14px; }
+.faq > div { display: grid; gap: 6px; padding-block: 10px; }
+.meetupCover { display: block; width: 100%; height: clamp(140px, 18vw, 176px); border-radius: 6px; object-fit: cover; }
+
+.registration {
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text);
+}
+.registration[open] { display: grid; gap: 14px; }
+.registration::backdrop { background: rgb(11 24 35 / 60%); }
+.registrationTop { display: flex; align-items: center; gap: 18px; color: var(--link); font-weight: 600; }
+.registrationTop button { padding: 0; border: 0; background: transparent; color: inherit; }
+.registration h2 { font-size: 25px; }
+.registration p { font-size: 14px; color: var(--muted); }
+.registration form { display: grid; gap: 12px; }
+.registration label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.registration input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-weight: 400; }
+
+@media (max-width: 1100px) {
+  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .main { gap: 24px; margin-block: 20px 24px; }
+  .hero { padding: 20px; gap: 18px; grid-template-columns: 1fr; }
+  .hero h1 { font-size: 33px; gap: 10px; }
+  .hero h1 svg { width: 28px; height: 25px; }
+  .conferenceLogo { height: 136px; }
+  .section h2 { font-size: 23px; }
+  .panel { padding: 16px; }
+  .aboutPanel h3 { font-size: 21px; }
+  .threeColumns, .people, .team { grid-template-columns: 1fr; gap: 12px; }
+  .partners { gap: 12px; }
+  .partner img { height: 65px; padding-block: 3px; }
+  .person img { width: 70px; height: 70px; }
+  .schedule li { grid-template-columns: 1fr; gap: 6px; }
+  .schedule h3 { font-size: 18px; }
+}

@@ -1,0 +1,21 @@
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel {
+  display: grid; align-content: start; justify-items: start; gap: 14px; padding: 24px;
+  border: 1px solid var(--profile-border); border-radius: 8px; background: var(--profile-surface); color: var(--profile-text);
+}
+.panel h2 { display: flex; align-items: center; gap: 8px; font-size: 25px; font-weight: 600; }
+.panel p { color: var(--profile-muted); font-size: 16px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.textButton { padding: 0; border: 0; background: transparent; color: var(--link); font-size: 14px; font-weight: 600; text-align: left; }
+.danger { color: light-dark(#a52f45, #ffacba); }
+.notice { color: var(--link); font-size: 14px; font-weight: 600; }
+.dialog { width: min(100% - 32px, 560px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 8px; background: transparent; }
+.dialog::backdrop { background: rgb(11 24 35 / 60%); }
+.dialog h2 { font-size: 25px; }
+.deleteButton { padding: 10px 14px; min-height: 43px; border: 0; border-radius: 6px; background: light-dark(#a52f45, #ffacba); color: light-dark(#fff, #35131d); font-size: 14px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .panel { padding: 18px; }
+  .panel h2 { font-size: 21px; }
+}

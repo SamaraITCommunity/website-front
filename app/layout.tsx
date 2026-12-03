@@ -1,0 +1,29 @@
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import '@fontsource-variable/inter'
+import './globals.css'
+import { Header } from './site-header'
+import { Footer } from './site-footer'
+import { themeBootstrap } from '../lib/site-theme'
+import { Preloader, preloaderBootstrap } from './preloader'
+import { HeaderLogo } from './header-logo'
+
+export const metadata: Metadata = {
+  title: 'SITC — IT-события и люди Самары',
+  description: 'Встречи SITC и партнёров, волонтёрские задачи и проекты IT-сообщества Самары.',
+}
+
+const initializePage = `${themeBootstrap}
+${preloaderBootstrap}`
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="ru" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: initializePage }} /></head>
+      <body>
+        <Preloader />
+        <div className="container"><Header logo={<HeaderLogo />} />{children}<Footer /></div>
+      </body>
+    </html>
+  )
+}

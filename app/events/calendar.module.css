@@ -1,0 +1,91 @@
+.calendar {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.toolbar { display: flex; align-items: center; gap: 12px; }
+.monthArrow, .monthTitle { border: 0; border-radius: 5px; font-weight: 600; }
+.monthArrow { min-width: 42px; min-height: 42px; padding: 5px 12px; background: var(--soft); color: var(--link); }
+.monthArrow:disabled { opacity: .55; cursor: default; }
+.monthTitle { padding: 5px 2px; min-height: 42px; background: transparent; color: var(--text); font-size: 24px; }
+.monthDialog {
+  width: min(390px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 20px rgb(11 34 51 / 25%);
+}
+.monthDialog[open] { display: grid; gap: 14px; }
+.monthDialog::backdrop { background: rgb(11 34 51 / 32%); }
+.pickerHeader, .yearToolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pickerHeader h2 { font-size: 20px; font-weight: 600; }
+.pickerClose, .pickerBack, .pickerOption { min-height: 44px; border: 0; border-radius: 8px; background: transparent; }
+.pickerClose { min-width: 44px; color: var(--link); font-size: 22px; }
+.pickerBack { justify-self: start; padding: 8px 10px; background: var(--soft); color: var(--link); font-weight: 600; }
+.yearToolbar span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.pickerGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+.pickerOption { padding: 4px; color: var(--text); font-size: 14px; font-weight: 500; text-transform: capitalize; }
+.pickerOption[aria-pressed='true'] { background: var(--accent); color: #0b2233; font-weight: 600; }
+@media (hover: hover) {
+  .pickerOption:not([aria-pressed='true']):hover { background: var(--soft); color: var(--link); }
+}
+
+.grid, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px 6px; }
+.days { font-size: 12px; color: var(--muted); }
+.day, .blank { min-inline-size: 0; min-height: 82px; border-radius: 5px; }
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid transparent;
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+}
+.day[data-events='true'] { background: var(--soft); }
+.day[aria-pressed='true'] { border-color: var(--link); background: var(--soft); color: var(--link); }
+.dayNumber { font-size: 15px; font-weight: 700; }
+.day[aria-current='date'] { position: relative; }
+.day[aria-current='date']::after {
+  content: '';
+  position: absolute;
+  inset: 5px 5px auto auto;
+  width: 5px;
+  height: 5px;
+  background: var(--link);
+}
+.markers { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+.marker { min-width: 0; color: var(--link); font-size: 12px; font-weight: 600; }
+.marker > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marker[data-partner='true'] { color: var(--partner-text); }
+.more { font-size: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.legend span { padding: 6px 10px; border-radius: 4px; background: var(--soft); color: var(--link); font-size: 12px; font-weight: 600; }
+.legend span:last-child { background: var(--partner-bg); color: var(--partner-text); }
+
+.selectedDay { display: grid; gap: 20px; }
+.selectedDay h2 { display: flex; align-items: center; gap: 8px; font-size: 25px; font-weight: 600; }
+.eventGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+
+@media (max-width: 640px) {
+  .calendar { gap: 12px; padding: 14px; }
+  .toolbar { gap: 8px; }
+  .monthTitle { font-size: 20px; }
+  .grid, .days { gap: 6px 3px; }
+  .day, .blank { min-height: 44px; }
+  .day { gap: 3px; padding: 4px; }
+  .dayNumber { font-size: 13px; }
+  .markers { flex-flow: row wrap; gap: 2px; }
+  .marker { width: 5px; height: 5px; background: currentColor; }
+  .marker > span { display: none; }
+  .selectedDay h2 { font-size: 20px; }
+  .eventGrid { grid-template-columns: 1fr; }
+}

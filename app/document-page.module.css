@@ -1,0 +1,66 @@
+.main {
+  --document-padding: 30px;
+  --document-surface: light-dark(#fff, #142735);
+  --document-border: light-dark(#d9e4ec, #2b4658);
+  display: grid;
+  gap: 28px;
+  margin-block: 28px;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: var(--document-padding);
+  border-radius: 12px;
+  background: var(--hero);
+  color: var(--hero-text);
+  font-size: 54px;
+  overflow-wrap: anywhere;
+}
+
+.mark { flex: none; width: auto; height: 36.4px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 308fr) minmax(0, 944fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.contents, .section, .note {
+  display: grid;
+  gap: 14px;
+  padding: var(--document-padding);
+  border-radius: 8px;
+}
+
+.contents, .section {
+  border: 1px solid var(--document-border);
+  background: var(--document-surface);
+}
+
+.contents h2, .note h2 { font-size: 21px; }
+.contents ul { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+.contents a, .note a { font-size: 14px; font-weight: 600; }
+
+.sections { display: grid; gap: 14px; }
+.section { scroll-margin-block-start: 18px; }
+.section h2 { font-size: 28px; }
+.note { gap: 10px; background: light-dark(#e2f1fb, #1c384d); }
+.note h2 { font-weight: 600; }
+.note a { justify-self: start; }
+
+@media (max-width: 1100px) {
+  .hero { font-size: 42px; }
+  .mark { height: 30.24px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+
+@media (max-width: 640px) {
+  .main { --document-padding: 18px; gap: 18px; margin-block: 18px; }
+  .hero { align-items: start; flex-direction: column; gap: 14px; font-size: 31px; }
+  .mark { height: 26.32px; }
+  .contents h2, .note h2 { font-size: 18px; }
+  .section h2 { font-size: 21px; }
+}
