@@ -1,3 +1,4 @@
+import { NoticeProvider } from '../components/layout/service-notice'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import '@fontsource-variable/inter'
@@ -22,7 +23,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head><script dangerouslySetInnerHTML={{ __html: initializePage }} /></head>
       <body>
         <Preloader />
-        <div className="container"><Header logo={<HeaderLogo />} />{children}<Footer /></div>
+        <div className="container">
+          <Header logo={<HeaderLogo />} />
+          <NoticeProvider>{children}</NoticeProvider>
+          <Footer />
+        </div>
       </body>
     </html>
   )

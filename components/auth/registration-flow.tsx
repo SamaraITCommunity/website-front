@@ -1,5 +1,6 @@
 'use client'
 
+import { api } from '../../lib/api'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -13,13 +14,13 @@ import { useCredentialValidation } from './use-credential-validation'
 import shared from '../../styles/site.module.css'
 import { MailMark } from '../ui/mail-mark'
 
-export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string | null; pendingEmail: string }) {
+export function RegistrationFlow({ returnTo }: { returnTo: string | null }) {
   const requestPending = useRef(false)
   const confirmationTitle = useRef<HTMLHeadingElement>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [email, setEmail] = useState(pendingEmail)
-  const [confirming, setConfirming] = useState(Boolean(pendingEmail))
+  const [email, setEmail] = useState('')
+  const [confirming, setConfirming] = useState(false)
   const [correcting, setCorrecting] = useState(false)
   const [correctionError, setCorrectionError] = useState('')
   const [resent, setResent] = useState(false)
@@ -42,13 +43,9 @@ export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string 
     requestPending.current = true
     setPending(true)
     try {
-      const response = await fetch('/api/v1/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: address, password: data.get('password'), returnTo: returnTo ?? undefined }),
-      })
-      if (!response.ok) {
-        const problem: components['schemas']['ApiError'] = await response.json()
+      const response = await api.post('/auth/register', { email: address, password: data.get('password'), returnTo: returnTo ?? undefined })
+      if (response.status >= 300) {
+        const problem: components['schemas']['ApiError'] = response.data
         if (!validation.applyServerErrors(form, problem.fields)) setError(problem.message)
         return
       }
@@ -69,6 +66,12 @@ export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string 
     if (requestPending.current) return
     const form = event.currentTarget
     const address = String(new FormData(form).get('email')).trim()
+    if (address === email) {
+      setCorrectionError('')
+      setCorrecting(false)
+      setConfirming(true)
+      return
+    }
     const invalid = emailError(address)
     if (invalid) {
       setCorrectionError(invalid)
@@ -81,13 +84,9 @@ export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string 
     setError(null)
     setCorrectionError('')
     try {
-      const response = await fetch('/api/v1/auth/email/correction', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newEmail: address }),
-      })
-      if (!response.ok) {
-        const problem = await response.json() as components['schemas']['ApiError']
+      const response = await api.post('/auth/email/correction', { newEmail: address })
+      if (response.status >= 300) {
+        const problem = response.data as components['schemas']['ApiError']
         if (problem.code === 'REGISTRATION_CONTEXT_EXPIRED') {
           setConfirming(false)
           setCorrecting(false)
@@ -113,12 +112,8 @@ export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string 
     setError(null)
     setResent(false)
     try {
-      const response = await fetch('/api/v1/auth/email/resend', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
-      if (!response.ok) throw new Error('Resend failed')
+      const response = await api.post('/auth/email/resend', { email })
+      if (response.status >= 300) throw new Error('Resend failed')
       setResent(true)
     } catch {
       setError('Не удалось повторить запрос. Попробуйте ещё раз.')
@@ -134,7 +129,7 @@ export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string 
         {confirming ? (
           <>
             <h1 ref={confirmationTitle} tabIndex={-1}><MailMark />Проверьте почту</h1>
-            <p>Для активации аккаунта нужна ссылка на {email}. В деморежиме письмо не отправляется.</p>
+            <p>Для активации аккаунта нужна ссылка на {email}.</p>
           </>
         ) : correcting ? (
           <>
@@ -158,8 +153,7 @@ export function RegistrationFlow({ returnTo, pendingEmail }: { returnTo: string 
             setResent(false)
             setError(null)
           }}>Изменить адрес</button>
-          <a href="/verify-email/demo">Открыть демоссылку</a>
-          {resent && <p role="status">Демонстрационный запрос принят. Письмо не отправлено.</p>}
+          {resent && <p role="status">Запрос на повторную отправку принят.</p>}
         </div>
       ) : correcting ? (
         <form className={styles.form} noValidate onSubmit={correct} onChange={() => setCorrectionError('')} aria-busy={pending}>

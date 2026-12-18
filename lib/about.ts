@@ -1,6 +1,6 @@
 import type { components } from './api-schema'
 
-export const aboutMock = {
+export const aboutContent = {
   title: 'IT-сообщество Самары',
   intro: 'Помогаем местным IT-специалистам знакомиться, делиться опытом и делать события вместе.',
   mission: {

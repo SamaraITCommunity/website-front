@@ -3,7 +3,7 @@
   "info": {
     "title": "SITC API",
     "version": "1.0.0",
-    "description": "API публичного сайта и личного кабинета MVP. Календарь использует Europe/Samara. API админки описывается отдельно. Имена cookie в этом файле предлагаемые. Дополнительные бизнес-правила и требования к CSRF описаны в API_SPEC.md."
+    "description": "API бэкенда MVP портала SITC. Календарь использует часовой пояс Europe/Samara. Чтобы проверить запросы с авторизацией через Swagger UI, выполните POST /auth/login. Для POST, PATCH и DELETE Swagger UI получает X-CSRF-Token автоматически. При прямом вызове сначала выполните GET /auth/csrf и передавайте токен в заголовке X-CSRF-Token вместе с cookie той же сессии."
   },
   "servers": [
     {
@@ -12,6 +12,9 @@
     }
   ],
   "tags": [
+    {
+      "name": "Инфраструктура"
+    },
     {
       "name": "Публичный контент"
     },
@@ -23,6 +26,36 @@
     }
   ],
   "paths": {
+    "/health": {
+      "get": {
+        "operationId": "get_health",
+        "summary": "Проверить доступность API",
+        "tags": [
+          "Инфраструктура"
+        ],
+        "responses": {
+          "200": {
+            "description": "API отвечает.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/home": {
       "get": {
         "operationId": "get_home",
@@ -75,32 +108,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -177,32 +184,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -356,32 +337,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -520,32 +475,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -629,32 +558,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -814,32 +717,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -926,32 +803,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -1025,32 +876,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -1152,32 +977,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -1199,138 +998,34 @@
         }
       }
     },
-    "/legal/{key}": {
+    "/auth/csrf": {
       "get": {
-        "operationId": "get_legal_key",
-        "summary": "Опубликованные правила или политика",
+        "operationId": "get_auth_csrf",
+        "summary": "Получить CSRF-токен",
         "tags": [
-          "Публичный контент"
+          "Аккаунт и профиль"
         ],
-        "description": "Возвращает текущую опубликованную редакцию.",
+        "description": "Получите токен перед изменяющим запросом и передайте его в заголовке X-CSRF-Token. Используйте cookie той же сессии.",
         "responses": {
           "200": {
-            "description": "200 { key: string, title: string, intro: string | null, sections: TextSection[], version: string, publishedAt: DateTime }",
+            "description": "Токен текущей сессии.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LegalPage"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "BAD_REQUEST",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "BAD_REQUEST": {
-                    "value": {
-                      "code": "BAD_REQUEST",
-                      "message": "BAD_REQUEST"
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
                     }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "NOT_FOUND": {
-                    "value": {
-                      "code": "NOT_FOUND",
-                      "message": "NOT_FOUND"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "VALIDATION_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "VALIDATION_ERROR": {
-                    "value": {
-                      "code": "VALIDATION_ERROR",
-                      "message": "VALIDATION_ERROR"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
-          "500": {
-            "description": "INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "INTERNAL_ERROR": {
-                    "value": {
-                      "code": "INTERNAL_ERROR",
-                      "message": "INTERNAL_ERROR"
-                    }
-                  }
+                  },
+                  "required": [
+                    "token"
+                  ]
                 }
               }
             }
           }
-        },
-        "parameters": [
-          {
-            "name": "key",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "privacy",
-                "code-of-conduct"
-              ]
-            }
-          }
-        ]
+        }
       }
     },
     "/auth/register": {
@@ -1343,7 +1038,7 @@
         "description": "Пароль от 8 символов. Повтор пароля проверяет фронтенд. Ответ для занятого адреса имеет тот же статус и форму, а сервер сохраняет текущий аккаунт. returnTo принимает только разрешённый внутренний путь.",
         "responses": {
           "202": {
-            "description": "202 { nextStep: \"verify_email\" }`. Сервер ставит письмо активации в очередь и выдаёт временную защищённую cookie незавершённой регистрации.",
+            "description": "Письмо подтверждения поставлено в очередь, контекст регистрации сохранён в сессии.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1374,6 +1069,16 @@
                       "message": "BAD_REQUEST"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1463,7 +1168,7 @@
         "description": "Активирует аккаунт и погашает токен.",
         "responses": {
           "200": {
-            "description": "200 { user: Me, returnTo: string | null }`, cookie новой сессии.",
+            "description": "Почта подтверждена. Браузер получает cookie новой сессии.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1494,6 +1199,16 @@
                       "message": "BAD_REQUEST"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1607,7 +1322,7 @@
         "description": "Нейтральный ответ для любого валидного адреса. Письмо отправляется только для ожидающей подтверждения регистрации.",
         "responses": {
           "202": {
-            "description": "202 { accepted: true }`.",
+            "description": "202 { accepted: true }.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1630,6 +1345,16 @@
                       "message": "BAD_REQUEST"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1716,10 +1441,10 @@
         "tags": [
           "Аккаунт и профиль"
         ],
-        "description": "Аннулирует старую ссылку и инициирует письмо на новый адрес. Временная cookie истекла — `401 REGISTRATION_CONTEXT_EXPIRED`. Занятый адрес — `409 EMAIL_UNAVAILABLE`.",
+        "description": "Требует сессию, в которой началась регистрация. Аннулирует старую ссылку и ставит письмо на новый адрес в очередь. Истёкший контекст — `401 REGISTRATION_CONTEXT_EXPIRED`, занятый адрес — `409 EMAIL_UNAVAILABLE`.",
         "responses": {
           "202": {
-            "description": "202 { nextStep: \"verify_email\" }`.",
+            "description": "202 { nextStep: \"verify_email\" }.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1760,6 +1485,16 @@
                       "message": "REGISTRATION_CONTEXT_EXPIRED"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1847,7 +1582,7 @@
         },
         "security": [
           {
-            "pendingRegistrationCookie": []
+            "sessionCookie": []
           }
         ],
         "requestBody": {
@@ -1872,7 +1607,7 @@
         "description": "`401 INVALID_CREDENTIALS` при неверной паре, `403 EMAIL_NOT_VERIFIED` при правильном пароле для неподтверждённой почты. returnTo принимает только разрешённый внутренний путь.",
         "responses": {
           "200": {
-            "description": "200 { user: Me, returnTo: string | null }`, cookie новой сессии.",
+            "description": "Вход выполнен. Браузер получает cookie новой сессии.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1926,7 +1661,7 @@
             }
           },
           "403": {
-            "description": "EMAIL_NOT_VERIFIED",
+            "description": "EMAIL_NOT_VERIFIED, CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -2028,7 +1763,7 @@
         "description": "Завершает текущую сессию и очищает cookie.",
         "responses": {
           "204": {
-            "description": "204`.",
+            "description": "204.",
             "headers": {
               "Set-Cookie": {
                 "schema": {
@@ -2075,7 +1810,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -2107,32 +1842,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -2172,7 +1881,7 @@
         "description": "Одинаковый ответ для известной и неизвестной почты.",
         "responses": {
           "202": {
-            "description": "202 { accepted: true }`.",
+            "description": "202 { accepted: true }.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2195,6 +1904,16 @@
                       "message": "BAD_REQUEST"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -2284,7 +2003,7 @@
         "description": "Меняет пароль, гасит токен, отзывает прежние сессии. Пароль от 8 символов.",
         "responses": {
           "204": {
-            "description": "204`."
+            "description": "204."
           },
           "400": {
             "description": "BAD_REQUEST",
@@ -2300,6 +2019,16 @@
                       "message": "BAD_REQUEST"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -2413,7 +2142,7 @@
         "description": "Используется шапкой, кабинетом и формами заявок.",
         "responses": {
           "200": {
-            "description": "200 Me`.",
+            "description": "200 Me.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2476,32 +2205,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -2536,7 +2239,7 @@
         "description": "Неверный пароль — `403 INVALID_CURRENT_PASSWORD`. Сервер отзывает сессии, отменяет заявки со служебной причиной `account_deleted` и освобождает занятые места. Политика физического удаления и хранения записей согласуется перед запуском.",
         "responses": {
           "204": {
-            "description": "204` после принятия и фиксации удаления аккаунта и отмены заявок.",
+            "description": "204 после принятия и фиксации удаления аккаунта и отмены заявок.",
             "headers": {
               "Set-Cookie": {
                 "schema": {
@@ -2583,7 +2286,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED, INVALID_CURRENT_PASSWORD",
+            "description": "CSRF_INVALID, INVALID_CURRENT_PASSWORD",
             "content": {
               "application/json": {
                 "schema": {
@@ -2686,6 +2389,88 @@
         }
       }
     },
+    "/me/access": {
+      "get": {
+        "operationId": "get_me_access",
+        "summary": "Получить роль и разрешения",
+        "tags": [
+          "Аккаунт и профиль"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Действующие права текущего аккаунта.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "moderator",
+                        "admin"
+                      ]
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "account.view",
+                          "content.moderate",
+                          "access.manage"
+                        ]
+                      }
+                    },
+                    "communityRoles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "speaker",
+                          "volunteer"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "permissions",
+                    "communityRoles"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/profile": {
       "patch": {
         "operationId": "patch_me_profile",
@@ -2696,7 +2481,7 @@
         "description": "Отсутствующее поле сохраняет прежнее значение. `null` очищает необязательное поле, `[]` очищает список. Фото можно привязать только из собственной загрузки.",
         "responses": {
           "200": {
-            "description": "200 Profile`.",
+            "description": "200 Profile.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2742,7 +2527,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -2774,32 +2559,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -2849,7 +2608,7 @@
         "description": "JPEG, PNG или WebP, до 5 МБ. Сервер проверяет фактический тип и возможность декодирования. `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 INVALID_IMAGE`.",
         "responses": {
           "201": {
-            "description": "201 Avatar`.",
+            "description": "201 Avatar.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2895,7 +2654,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -3034,6 +2793,88 @@
         }
       }
     },
+    "/me/avatar/{id}": {
+      "get": {
+        "operationId": "get_me_avatar",
+        "summary": "Получить приватный аватар",
+        "tags": [
+          "Аккаунт и профиль"
+        ],
+        "description": "Для запроса используйте параметры из временного URL аватара. Требуется сессия владельца.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          },
+          {
+            "name": "expires",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Время истечения в секундах Unix."
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Изображение WebP.",
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Аватар отсутствует, недоступен текущему участнику или ссылка истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/email-change": {
       "post": {
         "operationId": "post_me_email_change",
@@ -3044,7 +2885,7 @@
         "description": "Старая почта действует до подтверждения. Занятый адрес — `409 EMAIL_UNAVAILABLE`.",
         "responses": {
           "202": {
-            "description": "202 { accepted: true }`.",
+            "description": "202 { accepted: true }.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3090,7 +2931,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -3212,10 +3053,10 @@
         "tags": [
           "Аккаунт и профиль"
         ],
-        "description": "Токен привязан к владельцу и новому адресу. Занятый к моменту подтверждения адрес — `409 EMAIL_UNAVAILABLE`.",
+        "description": "Токен привязан к владельцу и новому адресу. Занятый к моменту подтверждения адрес — `409 EMAIL_UNAVAILABLE`. После подтверждения сохраняется текущая сессия, остальные сессии и прежние ссылки сброса пароля отзываются.",
         "responses": {
           "204": {
-            "description": "204`."
+            "description": "204."
           },
           "400": {
             "description": "BAD_REQUEST",
@@ -3254,7 +3095,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -3391,7 +3232,7 @@
         "description": "Отправляет ссылку на текущую подтверждённую почту. Завершение через `POST /auth/password/reset`.",
         "responses": {
           "202": {
-            "description": "202 { accepted: true }`.",
+            "description": "202 { accepted: true }.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3437,7 +3278,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -3534,7 +3375,7 @@
         "description": "`409 ALREADY_APPLIED`, если для участника и задачи есть `pending`, `approved` или `rejected`. Если допуск по истории пройден, а срок или места закончились — `409 TASK_CLOSED`. После самостоятельного отзыва новая подача разрешена при открытом приёме. Отозванная заявка остаётся в истории.",
         "responses": {
           "201": {
-            "description": "201 VolunteerApplication` со статусом `pending`.",
+            "description": "201 VolunteerApplication со статусом pending.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3580,7 +3421,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -3663,32 +3504,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -3753,7 +3568,7 @@
         "description": "Для цели `event` сервер проверяет публикацию и открытый приём. При закрытом приёме — `409 SPEAKER_CALL_CLOSED`. Для `talk_bank` приём действует постоянно. Организатор может назначить событие докладу из банка. Исходная цель сохраняется.",
         "responses": {
           "201": {
-            "description": "201 SpeakerApplication` со статусом `pending`.",
+            "description": "201 SpeakerApplication со статусом pending.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3799,7 +3614,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -3876,32 +3691,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -3958,7 +3747,7 @@
         "description": "Собственные заявки от новых к старым, включая отозванные. Пустая вкладка даёт `items: []`.",
         "responses": {
           "200": {
-            "description": "200 { items: VolunteerApplication[] | SpeakerApplication[], nextCursor: string | null }`.",
+            "description": "200 { items: VolunteerApplication[] | SpeakerApplication[], nextCursor: string | null }.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4018,32 +3807,6 @@
                     }
                   }
                 }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
               }
             }
           },
@@ -4115,7 +3878,7 @@
         "description": "Разрешено только владельцу волонтёрской заявки в статусе `pending`. При другом статусе или типе — `409 APPLICATION_NOT_WITHDRAWABLE`. Отзыв и решение организатора выполняются атомарно. Одобрение и отказ запускают почтовое уведомление.",
         "responses": {
           "200": {
-            "description": "200 VolunteerApplication` со статусом `withdrawn`.",
+            "description": "200 VolunteerApplication со статусом withdrawn.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4161,7 +3924,7 @@
             }
           },
           "403": {
-            "description": "CSRF_FAILED",
+            "description": "CSRF_INVALID",
             "content": {
               "application/json": {
                 "schema": {
@@ -4238,32 +4001,6 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "RATE_LIMITED"
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Время до повторной попытки в секундах."
-              }
-            }
-          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
@@ -4315,13 +4052,7 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "sitc_session",
-        "description": "Cookie HttpOnly, Secure, SameSite=Lax. Изменяющие запросы с cookie проверяются на CSRF."
-      },
-      "pendingRegistrationCookie": {
-        "type": "apiKey",
-        "in": "cookie",
-        "name": "sitc_pending_registration",
-        "description": "Временная cookie незавершённой регистрации."
+        "description": "Cookie sitc_session с HttpOnly и SameSite=Lax. В production добавляется Secure. В Swagger UI выполните POST /auth/login, браузер сохранит cookie автоматически."
       }
     },
     "schemas": {
@@ -4690,48 +4421,6 @@
           "partners",
           "contacts",
           "links"
-        ]
-      },
-      "LegalPage": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "enum": [
-              "privacy",
-              "code-of-conduct"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "intro": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sections": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TextSection"
-            }
-          },
-          "version": {
-            "type": "string"
-          },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "key",
-          "title",
-          "intro",
-          "sections",
-          "version",
-          "publishedAt"
         ]
       },
       "EventCard": {
@@ -5188,7 +4877,8 @@
             ],
             "enum": [
               "online",
-              "offline"
+              "offline",
+              null
             ]
           },
           "event": {

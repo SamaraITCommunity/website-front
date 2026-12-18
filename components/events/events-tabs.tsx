@@ -15,8 +15,10 @@ const tabs = [
 
 type View = typeof tabs[number]['id']
 
-export function EventsTabs({ archived, upcoming, today, initialMonth, initialFilters, showArchive }: {
+export function EventsTabs({ archived, upcomingFailed, archiveFailed, upcoming, today, initialMonth, initialFilters, showArchive }: {
   archived: readonly EventCard[]
+  upcomingFailed: boolean
+  archiveFailed: boolean
   upcoming: readonly EventCard[]
   today: string
   initialMonth: string
@@ -59,7 +61,7 @@ export function EventsTabs({ archived, upcoming, today, initialMonth, initialFil
         <CalendarView events={[...filteredArchive, ...filteredUpcoming]} initialMonth={initialMonth} today={today} />
       </div>
       <div className={styles.tabPanel} hidden={view !== 'list'} role="tabpanel" id={`${id}-list-panel`} aria-labelledby={`${id}-list-tab`}>
-        <EventsList upcoming={filteredUpcoming} archived={filteredArchive} initiallyExpanded={showArchive} />
+        <EventsList upcomingFailed={upcomingFailed} archiveFailed={archiveFailed} upcoming={filteredUpcoming} archived={filteredArchive} initiallyExpanded={showArchive} />
       </div>
     </>
   )

@@ -10,6 +10,8 @@ import styles from './events.module.css'
 type EventListProps = {
   upcoming: readonly EventCard[]
   archived: readonly EventCard[]
+  upcomingFailed: boolean
+  archiveFailed: boolean
   initiallyExpanded: boolean
 }
 
@@ -28,12 +30,10 @@ function archiveGroups(events: readonly EventCard[], includeYear: boolean) {
   return [...groups]
 }
 
-export function EventsList({ upcoming, archived, initiallyExpanded }: EventListProps) {
+export function EventsList({ upcoming, archived, upcomingFailed, archiveFailed, initiallyExpanded }: EventListProps) {
   const [archiveOpen, setArchiveOpen] = useState(initiallyExpanded)
-  const [year, setYear] = useState(initiallyExpanded ? '' : '2026')
-
-  // The prototype includes 2025 to demonstrate the archive's empty state.
-  const years = ['2026', '2025', '2024']
+  const [year, setYear] = useState('')
+  const years = [...new Set(archived.flatMap(event => event.startsAt ? [eventYear.format(new Date(event.startsAt))] : []))].sort().reverse()
   const archive = archiveGroups(archived.filter(event =>
     !year || !!event.startsAt && eventYear.format(new Date(event.startsAt)) === year,
   ), !year)
@@ -44,7 +44,7 @@ export function EventsList({ upcoming, archived, initiallyExpanded }: EventListP
         <h2 id="upcoming-title"><HeadingMotif />Предстоящие события</h2>
         {upcoming.length ? (
           <div className={styles.grid}>{upcoming.map(event => <EventTile key={event.id} event={event} listing />)}</div>
-        ) : <p className={styles.empty} role="status">Нет предстоящих событий по выбранным фильтрам.</p>}
+        ) : <p className={styles.empty} role="status">{upcomingFailed ? 'Предстоящие события временно недоступны.' : 'Нет предстоящих событий по выбранным фильтрам.'}</p>}
       </section>
       <section className={styles.section} aria-labelledby="archive-title">
         <div className={styles.archiveHead}>
@@ -68,7 +68,7 @@ export function EventsList({ upcoming, archived, initiallyExpanded }: EventListP
                 {events.map(event => <EventTile key={event.id} event={event} listing archived />)}
               </div>
             </div>
-          )) : <p className={styles.empty} role="status">{year === '2025' ? 'За 2025 год событий в архиве пока нет.' : 'Нет прошедших событий по выбранным фильтрам.'}</p>}
+          )) : <p className={styles.empty} role="status">{archiveFailed ? 'Архив временно недоступен.' : 'Нет прошедших событий по выбранным фильтрам.'}</p>}
         </div>
       </section>
     </>

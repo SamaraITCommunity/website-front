@@ -3,11 +3,12 @@
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { canApplyToTask, speakerApplication, volunteerApplication } from '../../lib/applications'
+import { applicationHeaders } from '../../lib/applications'
 import { emailError } from '../../lib/auth-validation'
-import { saveDemoAccount, useDemoAccount, type DemoAccount } from '../../lib/demo-account'
+import { useAccount, useAccountUnavailable, type Account } from '../../lib/account'
 import { formatDate } from '../../lib/event-date'
-import type { EventCard } from '../../lib/events'
+import type { components } from '../../lib/api-schema'
+import { api, checked } from '../../lib/api'
 import type { VolunteerTask } from '../../lib/volunteer'
 import { DialogMark } from '../ui/dialog-mark'
 import { EventFilter } from '../events/event-filter'
@@ -20,7 +21,7 @@ import shared from '../../styles/site.module.css'
 import styles from './applications.module.css'
 
 type FormTarget = { kind: 'volunteer'; task: VolunteerTask }
-  | { kind: 'speaker'; event: EventCard; preselected: boolean }
+  | { kind: 'speaker'; events: components['schemas']['SpeakerTargetEvent'][]; selected?: string }
 type Errors = Record<string, string | undefined>
 
 function Field({ name, label, error, defaultValue, placeholder, type = 'text', multiline }: {
@@ -59,18 +60,17 @@ function isHttps(value: string) {
   try { return new URL(value).protocol === 'https:' } catch { return false }
 }
 
-function SignedInForm({ target, account }: { target: FormTarget; account: DemoAccount }) {
+function SignedInForm({ target, account }: { target: FormTarget; account: Account }) {
   const [submitted, setSubmitted] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
-  const [destination, setDestination] = useState(target.kind === 'speaker' && target.preselected ? target.event.id : '')
+  const [destination, setDestination] = useState(target.kind === 'speaker' ? target.selected ?? '' : '')
   const submitting = useRef(false)
   const volunteer = target.kind === 'volunteer'
-  const applications = account.applications ?? []
-  const blocked = volunteer && !canApplyToTask(applications, target.task)
+  const blocked = volunteer && (target.task.applicationStatus !== 'open' || target.task.remainingSlots <= 0)
   const field = (name: string) => errors[name]
   const profile = account.profile
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitting.current || blocked) return
     const form = event.currentTarget
@@ -110,21 +110,32 @@ function SignedInForm({ target, account }: { target: FormTarget; account: DemoAc
     }
 
     submitting.current = true
-    const application = volunteer
-      ? volunteerApplication(target.task, { fullName, telegram, availability: value('availability'), comment: value('comment') })
-      : speakerApplication(destination === target.event.id ? target.event : undefined, {
-        target: destination === target.event.id ? { type: 'event', eventId: target.event.id } : { type: 'talk_bank' },
-        fullName, city: value('city'), phone, email: value('email'), telegram,
-        title: value('title'), description: value('description'), photoUrl,
-        bio: value('bio'), company: value('company'), position: value('position'),
-      })
-    saveDemoAccount({ ...account, applications: [application, ...applications] })
-    setSubmitted(true)
+    try {
+      if (volunteer) {
+        const input: components['schemas']['VolunteerApplicationInput'] = {
+          fullName, telegram, availability: value('availability'), comment: value('comment'),
+        }
+        checked(await api.post(`/volunteer/tasks/${encodeURIComponent(target.task.id)}/applications`, input, applicationHeaders()))
+      } else {
+        const input: components['schemas']['SpeakerApplicationInput'] = {
+          target: destination === 'talk_bank' ? { type: 'talk_bank' } : { type: 'event', eventId: destination },
+          fullName, city: value('city'), phone, email: value('email'), telegram,
+          title: value('title'), description: value('description'), photoUrl,
+          bio: value('bio'), company: value('company'), position: value('position'),
+        }
+        checked(await api.post('/speaker/applications', input, applicationHeaders()))
+      }
+      setSubmitted(true)
+    } catch (error) {
+      setErrors({ submit: error instanceof Error ? error.message : 'Не удалось отправить заявку.' })
+    } finally {
+      submitting.current = false
+    }
   }
 
   if (submitted) return (
     <main className={styles.main}>
-      <Hero title="Заявка отправлена" icon={<MailMark />}>Статус демозаявки можно проверить в личном кабинете.</Hero>
+      <Hero title="Заявка отправлена" icon={<MailMark />}>Статус заявки можно проверить в личном кабинете.</Hero>
       <div className={`${styles.form} ${styles.shortForm}`}>
         <Link className={`${shared.primary} ${styles.submit}`} href={`/profile/applications?type=${target.kind}`}>Перейти в мои заявки</Link>
         <Link className={styles.textLink} href="/events">К событиям SITC</Link>
@@ -166,8 +177,8 @@ function SignedInForm({ target, account }: { target: FormTarget; account: DemoAc
                 <span className={styles.fieldLabel}>Куда подаёте доклад? *</span>
                 <EventFilter label="Куда подаёте доклад?" allLabel="Выберите вариант" placeholderOnly required invalid={Boolean(field('target'))}
                   value={destination} onChange={value => { setDestination(value); setErrors(current => ({ ...current, target: undefined })) }}
-                  options={[[target.event.id, target.event.title], ['talk_bank', 'В банк докладов']]}
-                  descriptions={{ [target.event.id]: '23 октября 2027 · Самара', talk_bank: 'Без привязки к конференции' }}
+                  options={[...target.events.map(item => [item.id, item.title] as const), ['talk_bank', 'В банк докладов']]}
+                  descriptions={{ ...Object.fromEntries(target.events.map(item => [item.id, [item.startsAt && formatDate(item.startsAt), item.city].filter(Boolean).join(' · ')])), talk_bank: 'Без привязки к конференции' }}
                   triggerClassName={styles.targetTrigger} />
                 {field('target') ? <span className={styles.error}>{field('target')}</span> : <p>Можно выбрать конференцию или банк докладов.</p>}
               </div>
@@ -194,6 +205,7 @@ function SignedInForm({ target, account }: { target: FormTarget; account: DemoAc
               </section>
             </>
           )}
+          {field('submit') && <p role="alert">{field('submit')}</p>}
           <button type="submit" className={`${shared.primary} ${styles.submit}`}>Отправить заявку</button>
         </form>
       )}
@@ -202,14 +214,15 @@ function SignedInForm({ target, account }: { target: FormTarget; account: DemoAc
 }
 
 export function ApplicationFlow({ target, returnTo }: { target: FormTarget; returnTo: string }) {
-  const account = useDemoAccount()
+  const account = useAccount()
+  const unavailable = useAccountUnavailable()
   if (account) return <SignedInForm account={account} target={target} />
   const query = `?returnTo=${encodeURIComponent(returnTo)}`
   const volunteer = target.kind === 'volunteer'
   return (
     <main className={styles.main}>
-      <Hero title="Войдите, чтобы подать заявку" icon={<TerminalMark />}>
-        {volunteer ? 'После входа вы вернётесь к выбранной задаче.' : 'После входа вы вернётесь к заявке спикера.'}
+      <Hero title={unavailable || account === undefined ? (volunteer ? 'Заявка волонтёра' : 'Заявка спикера') : 'Войдите, чтобы подать заявку'} icon={<TerminalMark />}>
+        {unavailable ? 'Для подачи заявки нужна связь с сервером.' : account === undefined ? 'Проверяем сессию…' : volunteer ? 'После входа вы вернётесь к выбранной задаче.' : 'После входа вы вернётесь к заявке спикера.'}
       </Hero>
       <div className={`${styles.form} ${styles.shortForm}`}>
         <Link className={`${shared.primary} ${styles.submit}`} href={`/login${query}`}>Войти</Link>

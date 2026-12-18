@@ -1,5 +1,7 @@
 'use client'
 
+import { setAccount } from '../../lib/account'
+import { api } from '../../lib/api'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -37,13 +39,9 @@ export function ResetPasswordForm({ token, returnTo }: { token: string | null; r
     requestPending.current = true
     setPending(true)
     try {
-      const response = await fetch('/api/v1/auth/password/reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword: fields.get('password') }),
-      })
-      if (!response.ok) {
-        const problem: components['schemas']['ApiError'] = await response.json()
+      const response = await api.post('/auth/password/reset', { token, newPassword: fields.get('password') })
+      if (response.status >= 300) {
+        const problem: components['schemas']['ApiError'] = response.data
         if (problem.code === 'TOKEN_INVALID' || problem.code === 'TOKEN_EXPIRED_OR_USED') {
           setLinkError(true)
           setError(problem.message)
@@ -52,6 +50,7 @@ export function ResetPasswordForm({ token, returnTo }: { token: string | null; r
         }
         return
       }
+      setAccount(null)
       form.reset()
       setDone(true)
     } catch {
@@ -68,7 +67,7 @@ export function ResetPasswordForm({ token, returnTo }: { token: string | null; r
         {done ? (
           <>
             <h1 ref={doneTitle} tabIndex={-1}><MailMark />Проверка завершена</h1>
-            <p>Смена пароля прошла в деморежиме. Пароль аккаунта не изменился.</p>
+            <p>Пароль изменён.</p>
           </>
         ) : (
           <>

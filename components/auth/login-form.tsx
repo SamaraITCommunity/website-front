@@ -1,11 +1,12 @@
 'use client'
 
+import { api } from '../../lib/api'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { components } from '../../lib/api-schema'
-import { startDemoAccount } from '../../lib/demo-account'
+import { setAccount, validAccount } from '../../lib/account'
 import shared from '../../styles/site.module.css'
 import { EmailField, PasswordField } from './credential-fields'
 import { useCredentialValidation } from './use-credential-validation'
@@ -31,13 +32,9 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
     setPending(true)
 
     try {
-      const response = await fetch('/api/v1/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: fields.get('email'), password: fields.get('password'), returnTo: returnTo ?? undefined }),
-      })
-      if (!response.ok) {
-        const problem: components['schemas']['ApiError'] = await response.json()
+      const response = await api.post('/auth/login', { email: fields.get('email'), password: fields.get('password'), returnTo: returnTo ?? undefined })
+      if (response.status >= 300) {
+        const problem: components['schemas']['ApiError'] = response.data
         if (!validation.applyServerErrors(form, problem.fields)) {
           setError(problem.message)
           if (problem.code === 'INVALID_CREDENTIALS') {
@@ -47,11 +44,12 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
         return
       }
 
-      const result: components['schemas']['AuthResult'] = await response.json()
+      const result: components['schemas']['AuthResult'] = response.data
       form.reset()
       setFieldVersion(version => version + 1)
       validation.reset()
-      startDemoAccount(result.user)
+      if (!validAccount(result?.user)) throw new Error("Invalid account")
+      setAccount(result.user)
       router.push(returnTo && result.returnTo === returnTo ? returnTo : '/profile')
     } catch {
       setError('Не удалось выполнить вход. Попробуйте ещё раз.')

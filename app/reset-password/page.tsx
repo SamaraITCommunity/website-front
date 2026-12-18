@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { loginReturnPath } from '../../lib/login-mock'
+import { loginReturnPath } from '../../lib/return-path'
 import { ResetPasswordForm } from '../../components/auth/reset-password-form'
 
 export const metadata: Metadata = { title: 'Установить новый пароль · SITC' }

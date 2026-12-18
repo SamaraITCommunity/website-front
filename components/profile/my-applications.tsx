@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useRef, useState } from 'react'
-import { withdrawApplication, type ApplicationKind, type DemoApplication } from '../../lib/applications'
-import { saveDemoAccount, useDemoAccount } from '../../lib/demo-account'
+import { useEffect, useId, useRef, useState } from 'react'
+import { applicationHeaders, listApplications, type ApplicationKind, type Application } from '../../lib/applications'
+import { api, checked } from '../../lib/api'
+import { useAccount, useAccountUnavailable } from '../../lib/account'
 import { eventYear, formatDate } from '../../lib/event-date'
 import { Arrow } from '../ui/arrow'
 import styles from '../applications/applications.module.css'
@@ -12,7 +13,7 @@ import { TerminalMark } from '../ui/terminal-mark'
 import shared from '../../styles/site.module.css'
 import { AccountNav } from './account-nav'
 
-const statusLabels: Record<DemoApplication['status'], string> = {
+const statusLabels: Record<Application['status'], string> = {
   pending: 'На рассмотрении',
   approved: 'Одобрена',
   rejected: 'Отклонена',
@@ -20,12 +21,12 @@ const statusLabels: Record<DemoApplication['status'], string> = {
   cancelled: 'Отменена',
 }
 
-function applicationEvent(application: DemoApplication) {
+function applicationEvent(application: Application) {
   if (application.type === 'volunteer') return application.event
   return application.target.type === 'event' ? application.target.event : application.assignedEvent
 }
 
-function ApplicationCard({ item, onWithdraw }: { item: DemoApplication; onWithdraw: (id: string) => void }) {
+function ApplicationCard({ item, onWithdraw }: { item: Application; onWithdraw: (id: string) => void }) {
   const event = applicationEvent(item)
   const contact = item.status === 'approved' ? item.organizerContact : null
   const context = event?.title ?? (item.type === 'volunteer' ? item.project?.title : 'Банк докладов')
@@ -53,19 +54,51 @@ function ApplicationCard({ item, onWithdraw }: { item: DemoApplication; onWithdr
 }
 
 export function MyApplications({ initialKind }: { initialKind: ApplicationKind }) {
-  const account = useDemoAccount()
+  const account = useAccount()
+  const unavailable = useAccountUnavailable()
   const [kind, setKind] = useState(initialKind)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const applications = account?.applications ?? []
+  const [applications, setApplications] = useState<Application[]>([])
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const withdrawing = useRef(false)
+  useEffect(() => {
+    if (!account) return
+    const controller = new AbortController()
+    setLoading(true)
+    setFailed(false)
+    setApplications([])
+    listApplications(kind, controller.signal).then(items => {
+      if (!controller.signal.aborted) setApplications(items)
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true)
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false)
+    })
+    return () => controller.abort()
+  }, [account, kind, attempt])
   const visible = applications.filter(item => item.type === kind)
   const volunteer = kind === 'volunteer'
 
-  function confirmWithdrawal() {
+  async function confirmWithdrawal() {
     if (!account || !selectedId) return
-    saveDemoAccount({ ...account, applications: withdrawApplication(applications, selectedId) })
+    if (withdrawing.current) return
+    withdrawing.current = true
+    try {
+      const updated = checked(await api.post<Application>(`/me/applications/${encodeURIComponent(selectedId)}/withdraw`, null, applicationHeaders()))
+      if (updated?.type !== 'volunteer' || updated.id !== selectedId) throw new Error('Invalid application')
+      setApplications(items => items.map(item => item.id === selectedId ? updated : item))
+    } catch {
+      dialog.current?.close()
+      setNotice('Не удалось отозвать заявку.')
+      return
+    } finally {
+      withdrawing.current = false
+    }
     dialog.current?.close()
     setSelectedId(null)
     setNotice('Заявка отозвана.')
@@ -75,7 +108,7 @@ export function MyApplications({ initialKind }: { initialKind: ApplicationKind }
     <main className={styles.main}>
       <PageHero>
         <h1><TerminalMark />Мои заявки</h1>
-        <p>{!account ? 'Войдите, чтобы посмотреть свои заявки.' : applications.length ? 'Здесь собраны ваши заявки на выступления и волонтёрские задачи.' : 'Здесь будут ваши заявки на выступления и волонтёрские задачи.'}</p>
+        <p>{unavailable ? 'Не удалось проверить сессию.' : account === undefined ? 'Проверяем сессию…' : !account ? 'Войдите, чтобы посмотреть свои заявки.' : applications.length ? 'Здесь собраны ваши заявки на выступления и волонтёрские задачи.' : 'Здесь будут ваши заявки на выступления и волонтёрские задачи.'}</p>
       </PageHero>
       {account ? (
         <>
@@ -86,7 +119,9 @@ export function MyApplications({ initialKind }: { initialKind: ApplicationKind }
             ))}
           </div>
           {notice && <p className={styles.textLink} role="status">{notice}</p>}
-          {visible.length ? (
+          {loading ? <p>Загружаем заявки…</p> : failed ? (
+            <button type="button" className={styles.textLink} onClick={() => setAttempt(current => current + 1)}>Загрузить заявки повторно</button>
+          ) : visible.length ? (
             <div className={styles.cards}>
               {visible.map(item => <ApplicationCard key={item.id} item={item} onWithdraw={id => { setSelectedId(id); dialog.current?.showModal() }} />)}
             </div>

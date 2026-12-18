@@ -38,6 +38,7 @@
 .menuButton { display: none; }
 .main { display: grid; gap: 36px; margin-block: 36px; }
 .hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 48px; padding: 40px; border-radius: 14px; background: var(--hero); color: var(--hero-text); }
+.intro:only-child { grid-column: 1 / -1; max-width: 760px; }
 .intro { display: grid; gap: 20px; }
 .eyebrow { color: #99d7ff; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .people { display: flex; align-items: end; gap: 1px; width: max-content; }

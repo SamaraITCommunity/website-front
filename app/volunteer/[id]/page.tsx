@@ -1,7 +1,12 @@
+'use client'
+
+import { useParams } from 'next/navigation'
+import { useContent } from '../../../lib/use-content'
+import { ServiceNotice } from '../../../components/layout/service-notice'
+import { getTask } from '../../../lib/content'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { formatDate } from '../../../lib/event-date'
-import { approximateTaskDuration, taskTarget, volunteerTasks } from '../../../lib/volunteer'
+import { approximateTaskDuration, taskTarget } from '../../../lib/volunteer'
 import { Arrow } from '../../../components/ui/arrow'
 import { HeadingMotif } from '../../../components/ui/heading-motif'
 import shared from '../../../styles/site.module.css'
@@ -11,14 +16,20 @@ import styles from '../../../components/volunteer/volunteer.module.css'
 const shiftTime = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Samara' })
 const slots = new Intl.PluralRules('ru-RU')
 
-export function generateStaticParams() {
-  return volunteerTasks.map(task => ({ id: task.id }))
-}
 
-export default async function VolunteerTaskPage({ params }: PageProps<'/volunteer/[id]'>) {
-  const { id } = await params
-  const task = volunteerTasks.find(task => task.id === id)
-  if (!task) notFound()
+export default function VolunteerTaskPage() {
+  const { id } = useParams<{ id: string }>()
+  const { data: task, retry } = useContent(getTask, id)
+  if (task === undefined) return <main className="unavailable"><h1>Задача волонтёра</h1></main>
+  if (!task) return (
+    <>
+      <ServiceNotice retry={retry} message="Не удалось загрузить описание задачи." />
+      <main className="unavailable">
+        <h1>Задача волонтёра</h1>
+        <Link href="/volunteer">Все задачи →</Link>
+      </main>
+    </>
+  )
 
   const target = taskTarget(task)?.[1]
   const startsAt = task.shiftStartsAt

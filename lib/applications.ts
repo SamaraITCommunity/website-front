@@ -1,51 +1,29 @@
 import type { components } from './api-schema'
-import type { EventCard } from './events'
-import type { VolunteerTask } from './volunteer'
+import { api, checked } from './api'
 
-export type ApplicationKind = 'volunteer' | 'speaker'
-export type VolunteerInput = components['schemas']['VolunteerApplicationInput']
-export type SpeakerInput = components['schemas']['SpeakerApplicationInput']
-export type DemoApplication =
-  | (components['schemas']['VolunteerApplication'] & { submission: VolunteerInput })
-  | (components['schemas']['SpeakerApplication'] & { submission: SpeakerInput })
+type Schema = components['schemas']
+export type Application = Schema['VolunteerApplication'] | Schema['SpeakerApplication']
+export type ApplicationKind = Application['type']
 
-function applicationBase(title: string) {
-  const submittedAt = new Date().toISOString()
-  return { id: crypto.randomUUID(), title, status: 'pending' as const, submittedAt, updatedAt: submittedAt, organizerContact: null }
+export async function listApplications(type: ApplicationKind, signal: AbortSignal) {
+  const items: Application[] = []
+  let cursor: string | null = null
+  const seen = new Set<string>()
+  do {
+    const page: Schema['ApplicationList'] = checked(await api.get('/me/applications', {
+      params: { type, limit: 100, cursor }, signal,
+    }))
+    if (!Array.isArray(page?.items) || page.items.some(item =>
+      !item || item.type !== type || (item.type === 'speaker' && !item.target)
+    )) throw new Error('Некорректный ответ сервера')
+    items.push(...page.items)
+    cursor = page.nextCursor
+    if (cursor && seen.has(cursor)) throw new Error('Повтор курсора API')
+    if (cursor) seen.add(cursor)
+  } while (cursor)
+  return items
 }
 
-export function volunteerApplication(task: VolunteerTask, submission: VolunteerInput): DemoApplication {
-  return {
-    ...applicationBase(task.title),
-    type: 'volunteer',
-    task: { id: task.id, title: task.title },
-    event: task.event,
-    project: task.project,
-    submission,
-  }
-}
-
-export function speakerApplication(event: EventCard | undefined, submission: SpeakerInput): DemoApplication {
-  return {
-    ...applicationBase(submission.title),
-    type: 'speaker',
-    target: event ? {
-      type: 'event',
-      event: { id: event.id, slug: event.slug, title: event.title, startsAt: event.startsAt, isPast: event.period === 'past' },
-    } : { type: 'talk_bank' },
-    assignedEvent: null,
-    submission,
-  }
-}
-
-export function canApplyToTask(applications: readonly DemoApplication[], task: VolunteerTask) {
-  return task.applicationStatus === 'open' && task.remainingSlots > 0
-    && !applications.some(item => item.type === 'volunteer' && item.task.id === task.id
-      && (item.status === 'pending' || item.status === 'approved' || item.status === 'rejected'))
-}
-
-export function withdrawApplication(applications: readonly DemoApplication[], id: string): DemoApplication[] {
-  return applications.map(item => item.id === id && item.type === 'volunteer' && item.status === 'pending'
-    ? { ...item, status: 'withdrawn', updatedAt: new Date().toISOString() }
-    : item)
+export function applicationHeaders() {
+  return { headers: { 'Idempotency-Key': crypto.randomUUID() } }
 }

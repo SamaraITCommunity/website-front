@@ -1,10 +1,12 @@
 'use client'
 
+import type { components } from '../../lib/api-schema'
+import { api, checked } from '../../lib/api'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { saveDemoAccount, useDemoAccount } from '../../lib/demo-account'
-import type { DemoAccount } from '../../lib/demo-account'
+import { setAccount, useAccount, useAccountUnavailable, validAccount } from '../../lib/account'
+import type { Account } from '../../lib/account'
 import { PageHero } from '../content/page-hero'
 import { EventFilter } from '../events/event-filter'
 import { TerminalMark } from '../ui/terminal-mark'
@@ -12,16 +14,7 @@ import shared from '../../styles/site.module.css'
 import { AccountNav } from './account-nav'
 import styles from './profile.module.css'
 
-type Profile = DemoAccount['profile']
-
-const professions = [
-  ['developer', 'Разработчик'],
-  ['qa', 'Инженер по тестированию'],
-  ['designer', 'Дизайнер'],
-  ['analyst', 'Аналитик'],
-  ['manager', 'Руководитель проекта'],
-  ['other', 'Другое'],
-] as const
+type Profile = Account['profile']
 
 const fields = [
   { name: 'fullName', label: 'Имя и фамилия' },
@@ -53,22 +46,7 @@ function validLink(value: string) {
   try { return new URL(value).protocol === 'https:' } catch { return false }
 }
 
-async function avatarPreview(file: File) {
-  const bitmap = await createImageBitmap(file)
-  try {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 256
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('Canvas unavailable')
-    const edge = Math.min(bitmap.width, bitmap.height)
-    context.drawImage(bitmap, (bitmap.width - edge) / 2, (bitmap.height - edge) / 2, edge, edge, 0, 0, 256, 256)
-    return canvas.toDataURL('image/webp', 0.85)
-  } finally {
-    bitmap.close()
-  }
-}
-
-function ProfileEditor({ account }: { account: DemoAccount }) {
+function ProfileEditor({ account }: { account: Account }) {
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(false)
   const [draft, setDraft] = useState(() => fieldValues(account.profile))
@@ -80,7 +58,16 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
   const values = editing ? draft : fieldValues(account.profile)
   const photo = editing ? avatar : account.profile.avatar
 
-  function edit() {
+  const [professions, setProfessions] = useState<[string, string][]>([])
+  const saving = useRef(false)
+  async function edit() {
+    try {
+      const catalog = checked(await api.get<components['schemas']['Catalogs']>('/catalogs?include=professions'))
+      setProfessions((catalog.professions ?? []).map(item => [item.id, item.label]))
+    } catch {
+      setAvatarError('Не удалось загрузить список профессий.')
+      return
+    }
     setDraft(fieldValues(account.profile))
     setAvatar(account.profile.avatar)
     setAvatarError('')
@@ -104,8 +91,9 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
     }
     setReadingAvatar(true)
     try {
-      const url = await avatarPreview(file)
-      setAvatar({ id: 'demo-local-avatar', url, expiresAt: '2099-12-31T23:59:59Z' })
+      const body = new FormData()
+      body.append('file', file)
+      setAvatar(checked(await api.post<components['schemas']['Avatar']>('/me/avatar', body)))
     } catch {
       setAvatarError('Не удалось открыть фото. Выберите другой файл.')
     } finally {
@@ -113,7 +101,7 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
     }
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!editing || readingAvatar) return
     const links = list(draft.links)
@@ -128,22 +116,29 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
       return
     }
 
-    const option = professions.find(([id]) => id === draft.profession)
-    saveDemoAccount({
-      ...account,
-      profile: {
+    if (saving.current) return
+    saving.current = true
+    try {
+      const input: components['schemas']['ProfileUpdate'] = {
         fullName: draft.fullName.trim(),
         city: draft.city.trim() || null,
-        profession: option ? { id: option[0], label: option[1] } : null,
+        professionId: draft.profession || null,
         bio: draft.bio.trim() || null,
         company: draft.company.trim() || null,
         programmingLanguages: list(draft.programmingLanguages),
         links,
-        avatar,
-      },
-    })
-    setSaved(true)
-    setEditing(false)
+        avatarId: avatar?.id ?? null,
+      }
+      const profile = checked(await api.patch<Profile>('/me/profile', input))
+      if (!validAccount({ ...account, profile })) throw new Error("Invalid profile")
+      setAccount({ ...account, profile })
+      setSaved(true)
+      setEditing(false)
+    } catch {
+      setAvatarError('Не удалось сохранить профиль.')
+    } finally {
+      saving.current = false
+    }
   }
 
   return (
@@ -214,14 +209,15 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
 }
 
 export function ProfileView() {
-  const account = useDemoAccount()
+  const account = useAccount()
+  const unavailable = useAccountUnavailable()
   if (account) return <ProfileEditor account={account} />
 
   return (
     <main className={styles.main}>
       <PageHero>
         <h1><TerminalMark />Мой профиль</h1>
-        <p>Войдите, чтобы открыть профиль.</p>
+        <p>{unavailable ? 'Не удалось проверить сессию. Обновите данные позже.' : account === undefined ? 'Проверяем сессию…' : 'Войдите, чтобы открыть профиль.'}</p>
       </PageHero>
       <div className={styles.form}><Link className={`${shared.primary} ${styles.primary}`} href="/login">Войти</Link></div>
     </main>

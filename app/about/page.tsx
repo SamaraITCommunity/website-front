@@ -1,6 +1,6 @@
+import { aboutContent } from '../../lib/about'
 import Image from 'next/image'
 import type { Metadata } from 'next'
-import { aboutMock } from '../../lib/about'
 import { DialogMark } from '../../components/ui/dialog-mark'
 import { DestinationLink } from '../../components/ui/destination-link'
 import { HeadingMotif } from '../../components/ui/heading-motif'
@@ -9,11 +9,11 @@ import styles from '../../components/about/about.module.css'
 
 export const metadata: Metadata = {
   title: 'О SITC · IT-сообщество Самары',
-  description: aboutMock.intro,
+  description: aboutContent.intro,
 }
 
 export default function AboutPage() {
-  const { title, intro, mission, history, team, participation, partners, contacts, links } = aboutMock
+  const { title, intro, mission, history, team, participation, partners, contacts, links } = aboutContent
 
   return (
     <main className={styles.main}>
@@ -40,7 +40,7 @@ export default function AboutPage() {
         <div className={styles.grid}>
           {team.map(person => (
             <article key={person.id} className={`${styles.panel} ${styles.person}`}>
-              {person.photo && <Image src={person.photo.url} alt={person.photo.alt} width={80} height={80} />}
+              {person.photo && <Image unoptimized src={person.photo.url} alt={person.photo.alt} width={80} height={80} />}
               <div><h3>{person.name}</h3><p>{person.role}</p></div>
             </article>
           ))}

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Проверить доступность API */
+        get: operations["get_health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/home": {
         parameters: {
             query?: never;
@@ -184,7 +201,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/legal/{key}": {
+    "/auth/csrf": {
         parameters: {
             query?: never;
             header?: never;
@@ -192,10 +209,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Опубликованные правила или политика
-         * @description Возвращает текущую опубликованную редакцию.
+         * Получить CSRF-токен
+         * @description Получите токен перед изменяющим запросом и передайте его в заголовке X-CSRF-Token. Используйте cookie той же сессии.
          */
-        get: operations["get_legal_key"];
+        get: operations["get_auth_csrf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -275,7 +292,7 @@ export interface paths {
         put?: never;
         /**
          * Исправить почту до активации
-         * @description Аннулирует старую ссылку и инициирует письмо на новый адрес. Временная cookie истекла — `401 REGISTRATION_CONTEXT_EXPIRED`. Занятый адрес — `409 EMAIL_UNAVAILABLE`.
+         * @description Требует сессию, в которой началась регистрация. Аннулирует старую ссылку и ставит письмо на новый адрес в очередь. Истёкший контекст — `401 REGISTRATION_CONTEXT_EXPIRED`, занятый адрес — `409 EMAIL_UNAVAILABLE`.
          */
         post: operations["post_auth_email_correction"];
         delete?: never;
@@ -388,6 +405,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Получить роль и разрешения */
+        get: operations["get_me_access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/profile": {
         parameters: {
             query?: never;
@@ -428,6 +462,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/avatar/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Получить приватный аватар
+         * @description Для запроса используйте параметры из временного URL аватара. Требуется сессия владельца.
+         */
+        get: operations["get_me_avatar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/email-change": {
         parameters: {
             query?: never;
@@ -459,7 +513,7 @@ export interface paths {
         put?: never;
         /**
          * Подтвердить смену почты
-         * @description Токен привязан к владельцу и новому адресу. Занятый к моменту подтверждения адрес — `409 EMAIL_UNAVAILABLE`.
+         * @description Токен привязан к владельцу и новому адресу. Занятый к моменту подтверждения адрес — `409 EMAIL_UNAVAILABLE`. После подтверждения сохраняется текущая сессия, остальные сессии и прежние ссылки сброса пароля отзываются.
          */
         post: operations["post_me_email_change_confirm"];
         delete?: never;
@@ -651,16 +705,6 @@ export interface components {
             partners: components["schemas"]["Partner"][];
             contacts: components["schemas"]["Contact"][];
             links: components["schemas"]["Link"][];
-        };
-        LegalPage: {
-            /** @enum {string} */
-            key: "privacy" | "code-of-conduct";
-            title: string;
-            intro: string | null;
-            sections: components["schemas"]["TextSection"][];
-            version: string;
-            /** Format: date-time */
-            publishedAt: string;
         };
         EventCard: {
             id: string;
@@ -1043,6 +1087,29 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API отвечает. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "ok";
+                    };
+                };
+            };
+        };
+    };
     get_home: {
         parameters: {
             query?: never;
@@ -1073,17 +1140,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1147,17 +1203,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -1205,17 +1250,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1280,17 +1314,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -1340,17 +1363,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1415,17 +1427,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -1467,17 +1468,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1533,17 +1523,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -1591,17 +1570,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -1613,71 +1581,24 @@ export interface operations {
             };
         };
     };
-    get_legal_key: {
+    get_auth_csrf: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                key: "privacy" | "code-of-conduct";
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 200 { key: string, title: string, intro: string | null, sections: TextSection[], version: string, publishedAt: DateTime } */
+            /** @description Токен текущей сессии. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LegalPage"];
-                };
-            };
-            /** @description BAD_REQUEST */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description VALIDATION_ERROR */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description INTERNAL_ERROR */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
+                    "application/json": {
+                        token: string;
+                    };
                 };
             };
         };
@@ -1695,7 +1616,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 202 { nextStep: "verify_email" }`. Сервер ставит письмо активации в очередь и выдаёт временную защищённую cookie незавершённой регистрации. */
+            /** @description Письмо подтверждения поставлено в очередь, контекст регистрации сохранён в сессии. */
             202: {
                 headers: {
                     /** @description Cookie регистрации или сессии, в зависимости от операции. */
@@ -1708,6 +1629,15 @@ export interface operations {
             };
             /** @description BAD_REQUEST */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CSRF_INVALID */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1759,7 +1689,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 200 { user: Me, returnTo: string | null }`, cookie новой сессии. */
+            /** @description Почта подтверждена. Браузер получает cookie новой сессии. */
             200: {
                 headers: {
                     /** @description Cookie регистрации или сессии, в зависимости от операции. */
@@ -1772,6 +1702,15 @@ export interface operations {
             };
             /** @description BAD_REQUEST */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CSRF_INVALID */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1832,7 +1771,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 202 { accepted: true }`. */
+            /** @description 202 { accepted: true }. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -1843,6 +1782,15 @@ export interface operations {
             };
             /** @description BAD_REQUEST */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CSRF_INVALID */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1894,7 +1842,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 202 { nextStep: "verify_email" }`. */
+            /** @description 202 { nextStep: "verify_email" }. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -1914,6 +1862,15 @@ export interface operations {
             };
             /** @description REGISTRATION_CONTEXT_EXPIRED */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CSRF_INVALID */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1974,7 +1931,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 200 { user: Me, returnTo: string | null }`, cookie новой сессии. */
+            /** @description Вход выполнен. Браузер получает cookie новой сессии. */
             200: {
                 headers: {
                     /** @description Cookie регистрации или сессии, в зависимости от операции. */
@@ -2003,7 +1960,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description EMAIL_NOT_VERIFIED */
+            /** @description EMAIL_NOT_VERIFIED, CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2052,7 +2009,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 204`. */
+            /** @description 204. */
             204: {
                 headers: {
                     /** @description Cookie регистрации или сессии, в зависимости от операции. */
@@ -2079,7 +2036,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2091,17 +2048,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2132,7 +2078,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 202 { accepted: true }`. */
+            /** @description 202 { accepted: true }. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -2143,6 +2089,15 @@ export interface operations {
             };
             /** @description BAD_REQUEST */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CSRF_INVALID */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2194,7 +2149,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 204`. */
+            /** @description 204. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2203,6 +2158,15 @@ export interface operations {
             };
             /** @description BAD_REQUEST */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CSRF_INVALID */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2259,7 +2223,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 200 Me`. */
+            /** @description 200 Me. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2295,17 +2259,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -2330,7 +2283,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 204` после принятия и фиксации удаления аккаунта и отмены заявок. */
+            /** @description 204 после принятия и фиксации удаления аккаунта и отмены заявок. */
             204: {
                 headers: {
                     /** @description Cookie регистрации или сессии, в зависимости от операции. */
@@ -2357,7 +2310,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED, INVALID_CURRENT_PASSWORD */
+            /** @description CSRF_INVALID, INVALID_CURRENT_PASSWORD */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2397,6 +2350,49 @@ export interface operations {
             };
         };
     };
+    get_me_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Действующие права текущего аккаунта. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        role: "user" | "moderator" | "admin";
+                        permissions: ("account.view" | "content.moderate" | "access.manage")[];
+                        communityRoles: ("speaker" | "volunteer")[];
+                    };
+                };
+            };
+            /** @description AUTH_REQUIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     patch_me_profile: {
         parameters: {
             query?: never;
@@ -2410,7 +2406,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 200 Profile`. */
+            /** @description 200 Profile. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2437,7 +2433,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2449,17 +2445,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2490,7 +2475,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 201 Avatar`. */
+            /** @description 201 Avatar. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -2517,7 +2502,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2575,6 +2560,58 @@ export interface operations {
             };
         };
     };
+    get_me_avatar: {
+        parameters: {
+            query: {
+                expires: number;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Изображение WebP. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
+                };
+            };
+            /** @description AUTH_REQUIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description NOT_FOUND. Аватар отсутствует, недоступен текущему участнику или ссылка истекла. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     post_me_email_change: {
         parameters: {
             query?: never;
@@ -2588,7 +2625,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 202 { accepted: true }`. */
+            /** @description 202 { accepted: true }. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -2615,7 +2652,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2677,7 +2714,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 204`. */
+            /** @description 204. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2702,7 +2739,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2760,7 +2797,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 202 { accepted: true }`. */
+            /** @description 202 { accepted: true }. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -2787,7 +2824,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2844,7 +2881,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 201 VolunteerApplication` со статусом `pending`. */
+            /** @description 201 VolunteerApplication со статусом pending. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -2871,7 +2908,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2907,17 +2944,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -2944,7 +2970,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description 201 SpeakerApplication` со статусом `pending`. */
+            /** @description 201 SpeakerApplication со статусом pending. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -2971,7 +2997,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3007,17 +3033,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -3042,7 +3057,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 200 { items: VolunteerApplication[] | SpeakerApplication[], nextCursor: string | null }`. */
+            /** @description 200 { items: VolunteerApplication[] | SpeakerApplication[], nextCursor: string | null }. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3078,17 +3093,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description INTERNAL_ERROR */
             500: {
                 headers: {
@@ -3113,7 +3117,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 200 VolunteerApplication` со статусом `withdrawn`. */
+            /** @description 200 VolunteerApplication со статусом withdrawn. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3140,7 +3144,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description CSRF_FAILED */
+            /** @description CSRF_INVALID */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3170,17 +3174,6 @@ export interface operations {
             /** @description VALIDATION_ERROR */
             422: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    /** @description Время до повторной попытки в секундах. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {

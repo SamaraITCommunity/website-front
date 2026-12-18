@@ -8,6 +8,22 @@
 
 ---
 
+## Запуск фронтенда
+
+| Команда | API |
+| --- | --- |
+| `npm run dev`, `npm run build:dev` | `https://dev-api.sitcommunity.ru/api/v1` |
+| `npm run build` | `https://api.sitcommunity.ru/api/v1` |
+
+`npm start` запускает последнюю сборку из `.next`. Обе сборки используют один каталог.
+Задайте `NEXT_PUBLIC_API_URL` до сборки, если нужен другой адрес. Включите в него `/api/v1` без завершающего слеша.
+
+После загрузки страницы браузер обращается к API напрямую через Axios. Публичные запросы не требуют сессионных cookie. Для авторизации API должен разрешать CORS с точным origin фронтенда, credentials, методами GET, POST, PATCH, DELETE и заголовками Content-Type, X-CSRF-Token, Idempotency-Key. Сервер должен отвечать на OPTIONS. Для сессий с SameSite=Lax используйте фронтенд на HTTPS-поддомене sitcommunity.ru. При открытии с localhost или IP браузер может не передать cookie.
+
+Для получения типов после изменения `openapi.json` запустите `npm run generate:api`.
+
+Ссылки из писем должны вести на фронтенд. Для активации используется `/verify-email?token=…`, для сброса пароля — `/reset-password?token=…`, для подтверждения смены адреса в активной сессии — `/profile/settings?token=…`.
+
 ## 1. Роли
 
 | Роль | Кто это | Что может |

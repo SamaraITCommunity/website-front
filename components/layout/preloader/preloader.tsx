@@ -69,7 +69,7 @@ export const preloaderBootstrap = `
     delete root.dataset.preloader;
   };
   const onCycle = (event) => {
-    if (event.animationName !== 'sitc-preloader-motion-0' || document.readyState !== 'complete') return;
+    if (event.animationName !== 'sitc-preloader-motion-0' || !document.querySelector('.container')) return;
     root.dataset.preloader = 'leaving';
     document.removeEventListener('animationiteration', onCycle);
     clearTimeout(deadline);
@@ -77,7 +77,7 @@ export const preloaderBootstrap = `
   };
 
   root.dataset.preloader = 'active';
-  const deadline = setTimeout(finish, motion.matches ? ${holdDuration} : 8000);
+  const deadline = setTimeout(finish, motion.matches ? ${holdDuration} : 2200);
   if (!motion.matches) document.addEventListener('animationiteration', onCycle);
   window.addEventListener('pagehide', finish, { once: true });
 })();
