@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { loginReturnPath } from '../../lib/login-mock'
+import { loginReturnPath } from '../../lib/login-return'
 import { ForgotPasswordForm } from './forgot-password-form'
 
 export const metadata: Metadata = { title: 'Восстановить пароль · SITC' }

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useDemoAccount } from '../lib/demo-account'
+import { useAccount } from '../lib/account'
 import { themeStorageKey } from '../lib/site-theme'
 import styles from './site.module.css'
 import { ThemeSwitchArt } from './theme-switch-art'
@@ -11,7 +11,7 @@ import { MobileMenu } from './mobile-menu'
 import { SiteSectionLinks } from './site-navigation'
 
 export function Header({ logo }: { logo: ReactNode }) {
-  const account = useDemoAccount()
+  const account = useAccount()
   const name = account?.profile.fullName?.split(/\s+/)[0] ?? 'Профиль'
   const photo = account?.profile.avatar
   const avatar = photo

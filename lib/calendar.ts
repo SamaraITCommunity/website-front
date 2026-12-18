@@ -31,12 +31,21 @@ export function monthGrid(month: string) {
   })
 }
 
-export function eventsOnDay(events: readonly EventCard[], day: string) {
-  return events.filter(event => event.startsAt && samaraDate(event.startsAt) <= day
-    && samaraDate(event.endsAt ?? event.startsAt) >= day)
-}
+const clock = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: timezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+})
 
-export function eventsInMonth(events: readonly EventCard[], month: string) {
-  return events.filter(event => event.startsAt && samaraDate(event.startsAt).slice(0, 7) <= month
-    && samaraDate(event.endsAt ?? event.startsAt).slice(0, 7) >= month)
+export function eventsOnDay(events: readonly EventCard[], day: string) {
+  return events.filter(event => {
+    if (!event.startsAt) return false
+    const start = samaraDate(event.startsAt)
+    if (!event.endsAt) return start === day
+    const end = samaraDate(event.endsAt)
+    if (start > day || end < day) return false
+    if (end > day) return true
+
+    // A scheduled interval ending at midnight does not occupy the new day.
+    return clock.format(new Date(event.endsAt)) !== '00:00:00'
+      || /\.\d*[1-9]\d*(?:Z|[+-]\d{2}:\d{2})$/i.test(event.endsAt)
+  })
 }

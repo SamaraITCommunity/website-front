@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { pendingRegistration } from '../../lib/registration-mock'
 import { VerifyEmailView } from './verify-email-view'
 
 export const metadata: Metadata = {
@@ -10,6 +9,5 @@ export const metadata: Metadata = {
 
 export default async function VerifyEmailPage({ searchParams }: PageProps<'/verify-email'>) {
   const { token } = await searchParams
-  const pending = await pendingRegistration()
-  return <VerifyEmailView token={typeof token === 'string' ? token : null} email={pending?.email ?? null} />
+  return <VerifyEmailView token={typeof token === 'string' ? token : null} />
 }

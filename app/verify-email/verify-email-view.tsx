@@ -3,15 +3,19 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import type { components } from '../../lib/api-schema'
-import { saveDemoAccount } from '../../lib/demo-account'
+import { startAccount } from '../../lib/account'
+import { accountRequest } from '../../lib/account-api'
+import { emailError } from '../../lib/auth-validation'
+import { EmailField } from '../login/credential-fields'
 import { PageHero } from '../page-hero'
 import styles from '../login/login.module.css'
 import { TerminalMark } from '../login/terminal-mark'
 import { MailMark } from '../register/mail-mark'
 import shared from '../site.module.css'
 
-export function VerifyEmailView({ token, email }: { token: string | null; email: string | null }) {
+export function VerifyEmailView({ token }: { token: string | null }) {
   const router = useRouter()
   const request = useRef(false)
   const [pending, setPending] = useState(false)
@@ -25,10 +29,7 @@ export function VerifyEmailView({ token, email }: { token: string | null; email:
     setPending(true)
     setError('')
     try {
-      const response = await fetch('/api/v1/auth/email/verify', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      })
+      const response = await accountRequest('/api/v1/auth/email/verify', 'POST', { token })
       if (!response.ok) {
         const problem = await response.json() as components['schemas']['ApiError']
         setLinkFailed(problem.code === 'TOKEN_INVALID' || problem.code === 'TOKEN_EXPIRED_OR_USED')
@@ -36,7 +37,7 @@ export function VerifyEmailView({ token, email }: { token: string | null; email:
         return
       }
       const result = await response.json() as components['schemas']['AuthResult']
-      saveDemoAccount(result.user)
+      startAccount(result.user)
       router.replace(result.returnTo ?? '/profile')
     } catch {
       setError('Не удалось подтвердить почту. Попробуйте ещё раз.')
@@ -46,15 +47,20 @@ export function VerifyEmailView({ token, email }: { token: string | null; email:
     }
   }
 
-  async function resend() {
-    if (!email || request.current) return
+  async function resend(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (request.current) return
+    const email = String(new FormData(event.currentTarget).get('email') ?? '').trim()
+    const invalid = emailError(email)
+    if (invalid) {
+      setError(invalid)
+      return
+    }
     request.current = true
     setPending(true)
+    setError('')
     try {
-      const response = await fetch('/api/v1/auth/email/resend', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
+      const response = await accountRequest('/api/v1/auth/email/resend', 'POST', { email })
       if (!response.ok) throw new Error('Resend failed')
       setResent(true)
     } catch {
@@ -69,18 +75,19 @@ export function VerifyEmailView({ token, email }: { token: string | null; email:
     <main className={styles.main}>
       <PageHero>
         <h1>{linkFailed ? <TerminalMark /> : <MailMark />}Подтвердите почту</h1>
-        <p>Подтвердите адрес, чтобы активировать демоаккаунт SITC.</p>
+        <p>Подтвердите адрес, чтобы активировать аккаунт SITC.</p>
       </PageHero>
       {error && <div className={styles.notice} role="alert"><span>Проверьте ссылку</span><p>{error}</p></div>}
       <div className={styles.form} aria-busy={pending}>
         {!linkFailed ? (
           <button type="button" className={`${shared.primary} ${styles.submit}`} onClick={verify} disabled={pending}>Подтвердить почту</button>
-        ) : email ? (
-          <>
-            <button type="button" className={`${shared.primary} ${styles.submit}`} onClick={resend} disabled={pending}>Запросить новую ссылку</button>
-            {resent && <a href="/verify-email/demo">Открыть новую демоссылку</a>}
-          </>
-        ) : <Link className={`${shared.primary} ${styles.submit}`} href="/register">Начать регистрацию заново</Link>}
+        ) : (
+          <form onSubmit={resend}>
+            <EmailField />
+            <button type="submit" className={`${shared.primary} ${styles.submit}`} disabled={pending}>Запросить новую ссылку</button>
+            {resent && <p role="status">Запрос на отправку письма принят.</p>}
+          </form>
+        )}
         <Link href="/login">Вернуться ко входу</Link>
       </div>
     </main>

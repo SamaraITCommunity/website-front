@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useRef, useState } from 'react'
-import { withdrawApplication, type ApplicationKind, type DemoApplication } from '../../../lib/applications'
-import { saveDemoAccount, useDemoAccount } from '../../../lib/demo-account'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { Application, ApplicationKind } from '../../../lib/applications'
+import { useAccount } from '../../../lib/account'
+import { fetchApplications, withdrawVolunteerApplication } from '../../../lib/application-api'
 import { eventYear, formatDate } from '../../../lib/event-date'
 import { Arrow } from '../../arrow'
 import styles from '../../applications/applications.module.css'
@@ -12,7 +13,7 @@ import { TerminalMark } from '../../login/terminal-mark'
 import shared from '../../site.module.css'
 import { AccountNav } from '../account-nav'
 
-const statusLabels: Record<DemoApplication['status'], string> = {
+const statusLabels: Record<Application['status'], string> = {
   pending: 'На рассмотрении',
   approved: 'Одобрена',
   rejected: 'Отклонена',
@@ -20,12 +21,12 @@ const statusLabels: Record<DemoApplication['status'], string> = {
   cancelled: 'Отменена',
 }
 
-function applicationEvent(application: DemoApplication) {
+function applicationEvent(application: Application) {
   if (application.type === 'volunteer') return application.event
   return application.target.type === 'event' ? application.target.event : application.assignedEvent
 }
 
-function ApplicationCard({ item, onWithdraw }: { item: DemoApplication; onWithdraw: (id: string) => void }) {
+function ApplicationCard({ item, onWithdraw }: { item: Application; onWithdraw: (id: string) => void }) {
   const event = applicationEvent(item)
   const contact = item.status === 'approved' ? item.organizerContact : null
   const context = event?.title ?? (item.type === 'volunteer' ? item.project?.title : 'Банк докладов')
@@ -53,29 +54,53 @@ function ApplicationCard({ item, onWithdraw }: { item: DemoApplication; onWithdr
 }
 
 export function MyApplications({ initialKind }: { initialKind: ApplicationKind }) {
-  const account = useDemoAccount()
+  const account = useAccount()
   const [kind, setKind] = useState(initialKind)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [history, setHistory] = useState<{ owner: string; kind: ApplicationKind; items: Application[]; error?: string }>()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const applications = account?.applications ?? []
-  const visible = applications.filter(item => item.type === kind)
+  const owner = account?.id
   const volunteer = kind === 'volunteer'
+  const current = history?.owner === owner && history?.kind === kind ? history : undefined
+  const visible = current?.items ?? []
 
-  function confirmWithdrawal() {
-    if (!account || !selectedId) return
-    saveDemoAccount({ ...account, applications: withdrawApplication(applications, selectedId) })
-    dialog.current?.close()
-    setSelectedId(null)
-    setNotice('Заявка отозвана.')
+  useEffect(() => {
+    if (!owner) return
+    const controller = new AbortController()
+    fetchApplications(kind, controller.signal).then(items => {
+      if (!controller.signal.aborted) setHistory({ owner, kind, items })
+    }).catch(error => {
+      if (!controller.signal.aborted) setHistory({ owner, kind, items: [], error: error instanceof Error ? error.message : 'Не удалось загрузить заявки.' })
+    })
+    return () => controller.abort()
+  }, [owner, kind])
+
+  async function confirmWithdrawal() {
+    if (!owner || !selectedId || busy) return
+    setBusy(true)
+    try {
+      const updated = await withdrawVolunteerApplication(selectedId)
+      setHistory(current => current?.owner === owner && current.kind === 'volunteer'
+        ? { owner, kind: 'volunteer', items: current.items.map(item => item.id === updated.id ? updated : item) }
+        : current)
+      setNotice('Заявка отозвана.')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Не удалось отозвать заявку.')
+    } finally {
+      dialog.current?.close()
+      setSelectedId(null)
+      setBusy(false)
+    }
   }
 
   return (
     <main className={styles.main}>
       <PageHero>
         <h1><TerminalMark />Мои заявки</h1>
-        <p>{!account ? 'Войдите, чтобы посмотреть свои заявки.' : applications.length ? 'Здесь собраны ваши заявки на выступления и волонтёрские задачи.' : 'Здесь будут ваши заявки на выступления и волонтёрские задачи.'}</p>
+        <p>{!account ? 'Войдите, чтобы посмотреть свои заявки.' : visible.length ? 'Здесь собраны ваши заявки на выступления и волонтёрские задачи.' : 'Здесь будут ваши заявки на выступления и волонтёрские задачи.'}</p>
       </PageHero>
       {account ? (
         <>
@@ -86,7 +111,8 @@ export function MyApplications({ initialKind }: { initialKind: ApplicationKind }
             ))}
           </div>
           {notice && <p className={styles.textLink} role="status">{notice}</p>}
-          {visible.length ? (
+          {!current ? <p role="status">Загружаем заявки…</p> :
+          current.error ? <p role="alert">{current.error}</p> : visible.length ? (
             <div className={styles.cards}>
               {visible.map(item => <ApplicationCard key={item.id} item={item} onWithdraw={id => { setSelectedId(id); dialog.current?.showModal() }} />)}
             </div>
@@ -102,7 +128,7 @@ export function MyApplications({ initialKind }: { initialKind: ApplicationKind }
               <h2 id={titleId}>Отозвать заявку?</h2>
               <p>Заявка останется в истории со статусом «Отозвана».</p>
               <div className={styles.statusRow}>
-                <button type="button" className={`${shared.primary} ${styles.submit}`} onClick={confirmWithdrawal}>Отозвать заявку</button>
+                <button type="button" className={`${shared.primary} ${styles.submit}`} onClick={confirmWithdrawal} disabled={busy}>Отозвать заявку</button>
                 <button type="button" className={styles.textLink} onClick={() => dialog.current?.close()}>Отмена</button>
               </div>
             </div>

@@ -38,6 +38,25 @@
 .person img { width: 80px; height: 80px; object-fit: cover; border-radius: 7px; }
 .person div { display: grid; gap: 7px; }
 .panel[id] { scroll-margin-block: 20px; }
+:global(body):has(.panorama) { isolation: isolate; }
+.panorama {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: cover;
+  background-position: 64% center;
+  background-repeat: no-repeat;
+}
+.panorama::after {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(244 247 250 / 74%), rgb(11 24 35 / 53%));
+  content: '';
+}
+@media (forced-colors: active) {
+  .panorama { display: none; }
+}
 
 @media (max-width: 640px) {
   .main { gap: 24px; margin-block: 24px; }

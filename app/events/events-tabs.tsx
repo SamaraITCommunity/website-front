@@ -1,10 +1,11 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, useTransition } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { EventCard } from '../../lib/events'
+import { useRouter, useSearchParams } from 'next/navigation'
+import type { EventCard, EventFilterOptions, EventFiltersValue } from '../../lib/events'
 import { CalendarView } from './calendar-view'
-import { EventFilters, matchesEventFilters, type EventFiltersValue } from './event-controls'
+import { EventFilters, matchesEventFilters } from './event-controls'
 import { EventsList } from './events-list'
 import styles from './events.module.css'
 
@@ -15,19 +16,36 @@ const tabs = [
 
 type View = typeof tabs[number]['id']
 
-export function EventsTabs({ archived, upcoming, today, initialMonth, initialFilters, showArchive }: {
+export function EventsTabs({ archived, upcoming, calendar, today, month, view, filterOptions, initialFilters, showArchive }: {
   archived: readonly EventCard[]
   upcoming: readonly EventCard[]
+  calendar: readonly EventCard[]
   today: string
-  initialMonth: string
+  month: string
+  view: View
+  filterOptions: EventFilterOptions
   initialFilters: EventFiltersValue
   showArchive: boolean
 }) {
   const id = useId()
-  const [view, setView] = useState<View>(showArchive ? 'list' : 'calendar')
+  const router = useRouter()
+  const search = useSearchParams()
+  const [pending, startTransition] = useTransition()
   const [filters, setFilters] = useState(initialFilters)
-  const filteredUpcoming = upcoming.filter(event => matchesEventFilters(event, filters))
-  const filteredArchive = archived.filter(event => matchesEventFilters(event, filters))
+
+  function navigate(nextView: View, nextMonth = month) {
+    if (pending || (view === nextView && month === nextMonth)) return
+
+    const params = new URLSearchParams(search.toString())
+    params.set('view', nextView)
+    params.set('month', nextMonth)
+    for (const [name, value] of Object.entries(filters)) {
+      if (value) params.set(name, value)
+      else params.delete(name)
+    }
+
+    startTransition(() => router.replace(`/events?${params}`, { scroll: false }))
+  }
 
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, current: View) {
     let next: View
@@ -39,7 +57,8 @@ export function EventsTabs({ archived, upcoming, today, initialMonth, initialFil
       default: return
     }
     event.preventDefault()
-    setView(next)
+    if (pending) return
+    navigate(next)
     document.getElementById(`${id}-${next}-tab`)?.focus()
   }
 
@@ -49,17 +68,21 @@ export function EventsTabs({ archived, upcoming, today, initialMonth, initialFil
         {tabs.map(({ id: tab, label }) => (
           <button key={tab} type="button" className={`${styles.control} ${view === tab ? styles.selected : ''}`}
             role="tab" id={`${id}-${tab}-tab`} aria-selected={view === tab} aria-controls={`${id}-${tab}-panel`}
-            tabIndex={view === tab ? 0 : -1} onClick={() => setView(tab)} onKeyDown={event => navigateTabs(event, tab)}>
+            tabIndex={view === tab ? 0 : -1} onClick={() => navigate(tab)} onKeyDown={event => navigateTabs(event, tab)}>
             {label}
           </button>
         ))}
       </div>
-      <EventFilters events={[...upcoming, ...archived]} values={filters} onChange={setFilters} />
-      <div className={styles.tabPanel} hidden={view !== 'calendar'} role="tabpanel" id={`${id}-calendar-panel`} aria-labelledby={`${id}-calendar-tab`}>
-        <CalendarView events={[...filteredArchive, ...filteredUpcoming]} initialMonth={initialMonth} today={today} />
+      <EventFilters options={filterOptions} values={filters} onChange={setFilters} />
+      <div className={styles.tabPanel} hidden={view !== 'calendar'} role="tabpanel" aria-busy={pending}
+        id={`${id}-calendar-panel`} aria-labelledby={`${id}-calendar-tab`}>
+        <CalendarView events={calendar.filter(event => matchesEventFilters(event, filters))}
+          month={month} today={today} onMonthChange={next => navigate('calendar', next)} pending={pending} />
       </div>
-      <div className={styles.tabPanel} hidden={view !== 'list'} role="tabpanel" id={`${id}-list-panel`} aria-labelledby={`${id}-list-tab`}>
-        <EventsList upcoming={filteredUpcoming} archived={filteredArchive} initiallyExpanded={showArchive} />
+      <div className={styles.tabPanel} hidden={view !== 'list'} role="tabpanel" aria-busy={pending}
+        id={`${id}-list-panel`} aria-labelledby={`${id}-list-tab`}>
+        <EventsList upcoming={upcoming.filter(event => matchesEventFilters(event, filters))}
+          archived={archived.filter(event => matchesEventFilters(event, filters))} initiallyExpanded={showArchive} />
       </div>
     </>
   )

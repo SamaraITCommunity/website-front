@@ -31,7 +31,7 @@
 }
 .field :is(input, textarea)[readonly] { background: var(--profile-surface); }
 .field textarea { resize: vertical; min-height: 96px; }
-.field :is(input, textarea)[aria-invalid='true'] { border-color: light-dark(#c84559, #fc8799); }
+.field :is(input, textarea, select)[aria-invalid='true'] { border-color: light-dark(#c84559, #fc8799); }
 .profession { display: flex; align-items: center; justify-content: space-between; text-align: left; }
 .profession[data-state='open'] { border-color: var(--accent); }
 .profession svg { display: block; color: var(--link); }

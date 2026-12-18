@@ -1,32 +1,25 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { saveDemoAccount, useDemoAccount } from '../../lib/demo-account'
-import type { DemoAccount } from '../../lib/demo-account'
+import { saveAccount, useAccount } from '../../lib/account'
+import type { Account } from '../../lib/account'
+import { accountRequest } from '../../lib/account-api'
+import type { components } from '../../lib/api-schema'
 import { PageHero } from '../page-hero'
-import { EventFilter } from '../events/event-filter'
 import { TerminalMark } from '../login/terminal-mark'
 import shared from '../site.module.css'
 import { AccountNav } from './account-nav'
 import styles from './profile.module.css'
 
-type Profile = DemoAccount['profile']
-
-const professions = [
-  ['developer', 'Разработчик'],
-  ['qa', 'Инженер по тестированию'],
-  ['designer', 'Дизайнер'],
-  ['analyst', 'Аналитик'],
-  ['manager', 'Руководитель проекта'],
-  ['other', 'Другое'],
-] as const
+type Profile = Account['profile']
+type Avatar = components['schemas']['Avatar']
+type Profession = components['schemas']['Option']
 
 const fields = [
   { name: 'fullName', label: 'Имя и фамилия' },
   { name: 'city', label: 'Город' },
-  { name: 'profession', label: 'Профессия' },
   { name: 'bio', label: 'О себе' },
   { name: 'company', label: 'Место работы' },
   { name: 'programmingLanguages', label: 'Языки программирования' },
@@ -37,7 +30,7 @@ function fieldValues(profile: Profile) {
   return {
     fullName: profile.fullName ?? '',
     city: profile.city ?? '',
-    profession: profile.profession?.id ?? '',
+    professionId: profile.profession?.id ?? '',
     bio: profile.bio ?? '',
     company: profile.company ?? '',
     programmingLanguages: profile.programmingLanguages.join(', '),
@@ -53,69 +46,94 @@ function validLink(value: string) {
   try { return new URL(value).protocol === 'https:' } catch { return false }
 }
 
-async function avatarPreview(file: File) {
-  const bitmap = await createImageBitmap(file)
-  try {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 256
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('Canvas unavailable')
-    const edge = Math.min(bitmap.width, bitmap.height)
-    context.drawImage(bitmap, (bitmap.width - edge) / 2, (bitmap.height - edge) / 2, edge, edge, 0, 0, 256, 256)
-    return canvas.toDataURL('image/webp', 0.85)
-  } finally {
-    bitmap.close()
-  }
-}
-
-function ProfileEditor({ account }: { account: DemoAccount }) {
+function ProfileEditor({ account }: { account: Account }) {
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(false)
   const [draft, setDraft] = useState(() => fieldValues(account.profile))
-  const [avatar, setAvatar] = useState(account.profile.avatar)
+  const [saving, setSaving] = useState(false)
+  const [avatarDraft, setAvatarDraft] = useState<Avatar | null>()
+  const [uploading, setUploading] = useState(false)
   const [avatarError, setAvatarError] = useState('')
-  const [readingAvatar, setReadingAvatar] = useState(false)
-  const [errors, setErrors] = useState<{ fullName?: string; links?: string }>({})
-  const picker = useRef<HTMLInputElement>(null)
+  const avatarInput = useRef<HTMLInputElement>(null)
+  const [professions, setProfessions] = useState<Profession[]>([])
+  const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [saveError, setSaveError] = useState('')
+  const request = useRef(false)
+  const focusProfession = useRef(false)
+  const professionSelect = useRef<HTMLSelectElement>(null)
+  const [errors, setErrors] = useState<{ fullName?: string; links?: string; professionId?: string }>({})
   const values = editing ? draft : fieldValues(account.profile)
-  const photo = editing ? avatar : account.profile.avatar
+  const photo = editing && avatarDraft !== undefined ? avatarDraft : account.profile.avatar
 
-  function edit() {
+  useEffect(() => {
+    if (!editing) return
+    const controller = new AbortController()
+    fetch('/api/v1/catalogs?include=professions', { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Professions catalogue is unavailable')
+        const { professions }: components['schemas']['Catalogs'] = await response.json()
+        if (!controller.signal.aborted) {
+          setProfessions(professions ?? [])
+          setCatalogStatus('ready')
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCatalogStatus('error')
+      })
+    return () => controller.abort()
+  }, [editing])
+
+  useEffect(() => {
+    if (catalogStatus !== 'ready' || !focusProfession.current) return
+    focusProfession.current = false
+    if (document.activeElement === document.body) professionSelect.current?.focus()
+  }, [catalogStatus])
+
+  function edit(focusOnProfession = false) {
+    focusProfession.current = focusOnProfession
     setDraft(fieldValues(account.profile))
-    setAvatar(account.profile.avatar)
+    setAvatarDraft(undefined)
     setAvatarError('')
+    setSaveError('')
     setErrors({})
     setSaved(false)
+    setCatalogStatus('loading')
     setEditing(true)
   }
 
-  async function pickAvatar(event: ChangeEvent<HTMLInputElement>) {
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
-    if (!file) return
-    setAvatarError('')
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setAvatarError('Выберите фото в формате JPEG, PNG или WebP.')
-      return
-    }
+    if (!file || request.current) return
     if (file.size > 5 * 1024 * 1024) {
-      setAvatarError('Размер фото должен быть не больше 5 МБ.')
+      setAvatarError('Размер файла не должен превышать 5 МБ.')
       return
     }
-    setReadingAvatar(true)
+
+    request.current = true
+    setUploading(true)
+    setAvatarError('')
     try {
-      const url = await avatarPreview(file)
-      setAvatar({ id: 'demo-local-avatar', url, expiresAt: '2099-12-31T23:59:59Z' })
+      const data = new FormData()
+      data.append('file', file)
+      const response = await accountRequest('/api/v1/me/avatar', 'POST', data)
+      if (!response.ok) {
+        const problem: components['schemas']['ApiError'] | null = await response.json().catch(() => null)
+        setAvatarError(problem?.message ?? 'Не удалось загрузить изображение.')
+        return
+      }
+      setAvatarDraft(await response.json() as Avatar)
     } catch {
-      setAvatarError('Не удалось открыть фото. Выберите другой файл.')
+      setAvatarError('Не удалось загрузить изображение. Попробуйте ещё раз.')
     } finally {
-      setReadingAvatar(false)
+      request.current = false
+      setUploading(false)
     }
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!editing || readingAvatar) return
+    if (!editing || request.current) return
     const links = list(draft.links)
     const next = {
       fullName: draft.fullName.trim() ? undefined : 'Введите имя и фамилию.',
@@ -128,22 +146,39 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
       return
     }
 
-    const option = professions.find(([id]) => id === draft.profession)
-    saveDemoAccount({
-      ...account,
-      profile: {
+    request.current = true
+    setSaving(true)
+    setSaveError('')
+    try {
+      const response = await accountRequest('/api/v1/me/profile', 'PATCH', {
         fullName: draft.fullName.trim(),
         city: draft.city.trim() || null,
-        profession: option ? { id: option[0], label: option[1] } : null,
+        ...(draft.professionId !== (account.profile.profession?.id ?? '') ? { professionId: draft.professionId || null } : {}),
+        ...(avatarDraft !== undefined ? { avatarId: avatarDraft?.id ?? null } : {}),
         bio: draft.bio.trim() || null,
         company: draft.company.trim() || null,
         programmingLanguages: list(draft.programmingLanguages),
         links,
-        avatar,
-      },
-    })
-    setSaved(true)
-    setEditing(false)
+      })
+      if (!response.ok) {
+        const problem: components['schemas']['ApiError'] = await response.json()
+        setErrors(current => ({ ...current, professionId: problem.fields?.professionId?.[0] }))
+        if (problem.fields?.professionId) document.getElementById('profile-profession')?.focus()
+        if (problem.fields?.avatarId) setAvatarError(problem.fields.avatarId[0])
+        setSaveError(problem.message ?? 'Не удалось сохранить профиль.')
+        return
+      }
+      const updated = await response.json() as Profile
+      saveAccount({ ...account, profile: updated })
+      setSaved(true)
+      setAvatarDraft(undefined)
+      setEditing(false)
+    } catch {
+      setSaveError('Не удалось сохранить профиль. Попробуйте ещё раз.')
+    } finally {
+      request.current = false
+      setSaving(false)
+    }
   }
 
   return (
@@ -153,40 +188,34 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
         <p>{editing ? 'Обновите данные, которые используете при подаче заявок.' : 'Ваши данные для заявок. Профиль виден только вам.'}</p>
       </PageHero>
       <AccountNav active="profile" />
-      <form className={styles.form} noValidate onSubmit={save}>
+      <form className={styles.form} noValidate onSubmit={save} aria-busy={saving}>
         <div className={styles.photoRow}>
           {photo ? <img className={styles.avatar} src={photo.url} width={64} height={64} alt="" /> : (
             <span className={styles.avatar} aria-hidden="true">{account.profile.fullName?.slice(0, 1) || 'S'}</span>
           )}
-          <div className={styles.photoInfo}>
-            <strong>Фото профиля</strong>
-            {editing && (
+          {editing && (
+            <div className={styles.photoInfo}>
+              <input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} hidden />
               <div className={styles.photoActions}>
-                <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pickAvatar} />
-                <button type="button" className={styles.textButton} onClick={() => picker.current?.click()} disabled={readingAvatar}>{photo ? 'Заменить фото' : 'Загрузить фото'}</button>
-                {photo && <button type="button" className={styles.secondaryText} disabled={readingAvatar} onClick={() => { setAvatar(null); setAvatarError('') }}>Удалить</button>}
+                <button type="button" className={styles.textButton} disabled={saving || uploading} onClick={() => avatarInput.current?.click()}>
+                  {uploading ? 'Загружаем…' : photo ? 'Заменить фото' : 'Загрузить фото'}
+                </button>
+                {photo && <button type="button" className={styles.textButton} disabled={saving || uploading} onClick={() => { setAvatarDraft(null); setAvatarError('') }}>Удалить фото</button>}
               </div>
-            )}
-            <p>Фото видно только вам.</p>
-          </div>
+              <p>JPEG, PNG или WebP, до 5 МБ</p>
+            </div>
+          )}
         </div>
-        {avatarError && <p className={styles.error} role="alert">{avatarError}</p>}
+        {editing && avatarError && <p className={styles.error} role="alert">{avatarError}</p>}
+        {saveError && <p className={styles.error} role="alert">{saveError}</p>}
         {saved && <p className={styles.status} role="status">Профиль сохранён.</p>}
-        {!editing && <button type="button" className={`${shared.primary} ${styles.primary}`} onClick={edit}>Редактировать профиль</button>}
+        {!editing && <button type="button" className={`${shared.primary} ${styles.primary}`} onClick={() => edit()}>Редактировать профиль</button>}
         {fields.map(({ name, label }) => {
           const error = name === 'fullName' || name === 'links' ? errors[name] : undefined
           const id = `profile-${name}`
-          if (name === 'profession' && editing) return (
-            <div className={styles.field} key={name}>
-              <span className={styles.fieldLabel}>{label}</span>
-              <EventFilter label={label} allLabel="Не указано" value={draft.profession}
-                onChange={profession => setDraft(current => ({ ...current, profession }))}
-                options={professions} triggerClassName={styles.profession} />
-            </div>
-          )
-          const value = name === 'profession' ? account.profile.profession?.label ?? '' : values[name]
+          const value = values[name]
           const inputProps = {
-            id, name, value, readOnly: !editing,
+            id, name, value, readOnly: !editing || saving,
             'aria-invalid': Boolean(error),
             'aria-describedby': error ? `${id}-error` : undefined,
             onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -202,10 +231,46 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
             </div>
           )
         })}
+        <div className={styles.field}>
+          {editing
+            ? <label className={styles.fieldLabel} htmlFor="profile-profession">Профессия</label>
+            : <span className={styles.fieldLabel}>Профессия</span>}
+          {editing ? (
+            <>
+              <select
+                id="profile-profession"
+                ref={professionSelect}
+                className={styles.profession}
+                value={draft.professionId}
+                disabled={saving || catalogStatus !== 'ready'}
+                aria-invalid={Boolean(errors.professionId)}
+                aria-describedby={errors.professionId ? 'profile-profession-error' : undefined}
+                onChange={event => {
+                  setDraft(current => ({ ...current, professionId: event.target.value }))
+                  setErrors(current => ({ ...current, professionId: undefined }))
+                }}
+              >
+                <option value="">Не указана</option>
+                {account.profile.profession && !professions.some(profession => profession.id === account.profile.profession?.id) && (
+                  <option value={account.profile.profession.id}>{account.profile.profession.label}</option>
+                )}
+                {professions.map(profession => <option value={profession.id} key={profession.id}>{profession.label}</option>)}
+              </select>
+              {catalogStatus === 'loading' && <p role="status">Загружаем профессии…</p>}
+              {catalogStatus === 'error' && <p role="status">Справочник профессий временно недоступен.</p>}
+              {errors.professionId && <span id="profile-profession-error" className={styles.error}>{errors.professionId}</span>}
+            </>
+          ) : (
+            <button type="button" className={styles.profession} onClick={() => edit(true)}>
+              <span>{account.profile.profession?.label ?? 'Не указана'}</span>
+              <span className={styles.textButton}>{account.profile.profession ? 'Изменить профессию' : 'Выбрать профессию'}</span>
+            </button>
+          )}
+        </div>
         {editing && (
           <>
-            <button type="submit" className={`${shared.primary} ${styles.primary}`} disabled={readingAvatar}>Сохранить профиль</button>
-            <button type="button" className={styles.textButton} disabled={readingAvatar} onClick={() => setEditing(false)}>Отмена</button>
+            <button type="submit" className={`${shared.primary} ${styles.primary}`} disabled={saving || uploading}>{saving ? 'Сохраняем…' : 'Сохранить профиль'}</button>
+            <button type="button" className={styles.textButton} disabled={saving || uploading} onClick={() => { setAvatarDraft(undefined); setEditing(false) }}>Отмена</button>
           </>
         )}
       </form>
@@ -214,16 +279,16 @@ function ProfileEditor({ account }: { account: DemoAccount }) {
 }
 
 export function ProfileView() {
-  const account = useDemoAccount()
+  const account = useAccount()
   if (account) return <ProfileEditor account={account} />
 
   return (
     <main className={styles.main}>
       <PageHero>
         <h1><TerminalMark />Мой профиль</h1>
-        <p>Войдите, чтобы открыть профиль.</p>
+        <p>{account === undefined ? 'Загружаем профиль…' : 'Войдите, чтобы открыть профиль.'}</p>
       </PageHero>
-      <div className={styles.form}><Link className={`${shared.primary} ${styles.primary}`} href="/login">Войти</Link></div>
+      {account === null && <div className={styles.form}><Link className={`${shared.primary} ${styles.primary}`} href="/login">Войти</Link></div>}
     </main>
   )
 }
