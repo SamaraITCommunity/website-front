@@ -15,7 +15,7 @@ const projectLinks: Record<string, string> = {
 }
 
 export default function HomePage() {
-  const { heroEvent, upcomingEvents, openVolunteerTasks, projects } = homeMock
+  const { heroEvent, upcomingEvents, projects } = homeMock
 
   return (
     <main className={styles.main}>
@@ -72,20 +72,6 @@ export default function HomePage() {
           </article>
         </div>
       </section>
-      {openVolunteerTasks.length > 0 && (
-        <section>
-          <h2 className={styles.sectionTitle}><HeadingMotif />Открытые задачи</h2>
-          <div className={styles.grid}>
-            {openVolunteerTasks.map(task => (
-              <article className={styles.card} key={task.id}>
-                <h3>{task.title}</h3>
-                <p>{[task.event?.title ?? task.project?.title, `до ${formatDate(task.deadlineAt)}`, ...task.skills.map(skill => skill.label)].filter(Boolean).join(' · ')}</p>
-                <Link href={`/volunteer/${task.id}`}>Откликнуться <Arrow /></Link>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
       {projects.length > 0 && (
         <section>
           <h2 className={styles.sectionTitle}><HeadingMotif />Проекты сообщества</h2>

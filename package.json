@@ -14,11 +14,12 @@
     "typescript": "^5.9.3"
   },
   "scripts": {
-    "dev": "../node_modules/.bin/next dev",
-    "build": "../node_modules/.bin/next build",
-    "start": "../node_modules/.bin/next start",
-    "typecheck": "../node_modules/.bin/next typegen && tsc --noEmit",
-    "generate:api": "../node_modules/.bin/openapi-typescript openapi.json -o lib/api-schema.d.ts"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "generate:api": "openapi-typescript openapi.json -o lib/api-schema.d.ts",
+    "build:dev": "node --env-file=.env.development --env-file-if-exists=.env.development.local --run build"
   },
   "name": "sitc",
   "private": true
