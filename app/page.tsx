@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { homeMock } from '../lib/home'
+import { fetchHome } from '../lib/home-api'
 import styles from './site.module.css'
 import { HeadingMotif } from './heading-motif'
 import { Arrow } from './arrow'
@@ -14,8 +14,12 @@ const projectLinks: Record<string, string> = {
   materials: 'Найти материалы',
 }
 
-export default function HomePage() {
-  const { heroEvent, upcomingEvents, openVolunteerTasks, projects } = homeMock
+export default async function HomePage() {
+  const home = await fetchHome().catch(() => null)
+  const { heroEvent, upcomingEvents, openVolunteerTasks, projects } = home ?? {
+    heroEvent: null, upcomingEvents: [], openVolunteerTasks: [], projects: [],
+  }
+  const externalHero = heroEvent?.destination.type === 'external'
 
   return (
     <main className={styles.main}>
@@ -35,12 +39,17 @@ export default function HomePage() {
           </div>
         </div>
         {heroEvent && (
-          <Link href={destinationHref(heroEvent.destination)} className={styles.featured}>
+          <Link
+            href={destinationHref(heroEvent.destination)}
+            className={styles.featured}
+            target={externalHero ? '_blank' : undefined}
+            rel={externalHero ? 'noopener noreferrer' : undefined}
+          >
             {heroEvent.cover && (
-              <Image className={styles.cover} src={heroEvent.cover.url} width={2912} height={1632} sizes="(max-width: 640px) 90vw, (max-width: 1100px) 85vw, 568px" alt={heroEvent.cover.alt} preload />
+              <img className={styles.cover} src={heroEvent.cover.url} width={2912} height={1632} alt={heroEvent.cover.alt} />
             )}
             <div className={styles.featuredBody}>
-              <p className={styles.eyebrow}>Ближайшая встреча &nbsp;/&nbsp; SITC</p>
+              <p className={styles.eyebrow}>{['Главный анонс', heroEvent.organizerName].filter(Boolean).join(' / ')}</p>
               <h2>{heroEvent.title}</h2>
               <p>{[formatDate(heroEvent.startsAt), eventTime(heroEvent), heroEvent.city].filter(Boolean).join(' · ')}</p>
               <span className={styles.corner} aria-hidden="true" />
@@ -80,7 +89,7 @@ export default function HomePage() {
               <article className={styles.card} key={task.id}>
                 <h3>{task.title}</h3>
                 <p>{[task.event?.title ?? task.project?.title, `до ${formatDate(task.deadlineAt)}`, ...task.skills.map(skill => skill.label)].filter(Boolean).join(' · ')}</p>
-                <Link href={`/volunteer/${task.id}`}>Откликнуться <Arrow /></Link>
+                <Link href={`/volunteer/${task.id}`}>Подробнее <Arrow /></Link>
               </article>
             ))}
           </div>

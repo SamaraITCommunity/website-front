@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { components } from '../../lib/api-schema'
-import { demoResetToken } from '../../lib/password-reset-mock'
+import { accountRequest } from '../../lib/account-api'
 import { PageHero } from '../page-hero'
 import { EmailField } from '../login/credential-fields'
 import styles from '../login/login.module.css'
@@ -22,7 +22,6 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | null }) {
   const [error, setError] = useState<string | null>(null)
   const validation = useCredentialValidation('forgot')
   const returnQuery = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''
-  const resetQuery = new URLSearchParams({ token: demoResetToken, ...(returnTo ? { returnTo } : {}) })
 
   useEffect(() => {
     if (submittedEmail) confirmationTitle.current?.focus()
@@ -35,11 +34,7 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | null }) {
     setError(null)
     setResent(false)
     try {
-      const response = await fetch('/api/v1/auth/password/forgot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
+      const response = await accountRequest('/api/v1/auth/password/forgot', 'POST', { email })
       if (!response.ok) {
         const problem: components['schemas']['ApiError'] = await response.json()
         if (!form || !validation.applyServerErrors(form, problem.fields)) setError(problem.message)
@@ -70,7 +65,7 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | null }) {
         {submittedEmail ? (
           <>
             <h1 ref={confirmationTitle} tabIndex={-1}><MailMark />Проверьте почту</h1>
-            <p>Если аккаунт существует, ссылка для смены пароля придёт на указанный email. В деморежиме письмо не отправляется.</p>
+            <p>Если аккаунт существует, ссылка для смены пароля придёт на указанный email. Ссылка действует 30 минут.</p>
           </>
         ) : (
           <>
@@ -84,8 +79,7 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | null }) {
         <div className={styles.form} aria-busy={pending}>
           <Link className={`${shared.primary} ${styles.submit}`} href={`/login${returnQuery}`}>Вернуться ко входу</Link>
           <button type="button" className={styles.inlineAction} onClick={() => void send(submittedEmail)} disabled={pending}>Отправить ссылку ещё раз</button>
-          <Link href={`/reset-password?${resetQuery}`}>Открыть демоссылку</Link>
-          {resent && <p role="status">Демонстрационный запрос принят. Письмо не отправлено.</p>}
+          {resent && <p role="status">Если аккаунт существует, придёт новая ссылка.</p>}
         </div>
       ) : (
         <form className={styles.form} noValidate onSubmit={submit} onChange={validation.onChange} onBlur={validation.onBlur} aria-busy={pending}>

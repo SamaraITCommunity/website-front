@@ -30,13 +30,12 @@ function archiveGroups(events: readonly EventCard[], includeYear: boolean) {
 
 export function EventsList({ upcoming, archived, initiallyExpanded }: EventListProps) {
   const [archiveOpen, setArchiveOpen] = useState(initiallyExpanded)
-  const [year, setYear] = useState(initiallyExpanded ? '' : '2026')
-
-  // The prototype includes 2025 to demonstrate the archive's empty state.
-  const years = ['2026', '2025', '2024']
+  const [year, setYear] = useState('')
+  const years = [...new Set(archived.flatMap(event => event.startsAt ? [eventYear.format(new Date(event.startsAt))] : []))]
+  const selectedYear = years.includes(year) ? year : ''
   const archive = archiveGroups(archived.filter(event =>
-    !year || !!event.startsAt && eventYear.format(new Date(event.startsAt)) === year,
-  ), !year)
+    !selectedYear || !!event.startsAt && eventYear.format(new Date(event.startsAt)) === selectedYear,
+  ), !selectedYear)
 
   return (
     <>
@@ -56,7 +55,7 @@ export function EventsList({ upcoming, archived, initiallyExpanded }: EventListP
         <div id="events-archive" className={styles.archive} hidden={!archiveOpen}>
           <div className={styles.years} role="group" aria-label="Год архива">
             {['', ...years].map(value => (
-              <button key={value} type="button" className={`${styles.control} ${year === value ? styles.selected : ''}`} aria-pressed={year === value} onClick={() => setYear(value)}>
+              <button key={value} type="button" className={`${styles.control} ${selectedYear === value ? styles.selected : ''}`} aria-pressed={selectedYear === value} onClick={() => setYear(value)}>
                 {value || 'Все годы'}
               </button>
             ))}
@@ -68,7 +67,7 @@ export function EventsList({ upcoming, archived, initiallyExpanded }: EventListP
                 {events.map(event => <EventTile key={event.id} event={event} listing archived />)}
               </div>
             </div>
-          )) : <p className={styles.empty} role="status">{year === '2025' ? 'За 2025 год событий в архиве пока нет.' : 'Нет прошедших событий по выбранным фильтрам.'}</p>}
+          )) : <p className={styles.empty} role="status">Нет прошедших событий по выбранным фильтрам.</p>}
         </div>
       </section>
     </>

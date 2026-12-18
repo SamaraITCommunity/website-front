@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { components } from '../../lib/api-schema'
-import { startDemoAccount } from '../../lib/demo-account'
+import { startAccount } from '../../lib/account'
+import { accountRequest } from '../../lib/account-api'
 import shared from '../site.module.css'
 import { EmailField, PasswordField } from './credential-fields'
 import { useCredentialValidation } from './use-credential-validation'
@@ -31,10 +32,8 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
     setPending(true)
 
     try {
-      const response = await fetch('/api/v1/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: fields.get('email'), password: fields.get('password'), returnTo: returnTo ?? undefined }),
+      const response = await accountRequest('/api/v1/auth/login', 'POST', {
+        email: fields.get('email'), password: fields.get('password'), returnTo: returnTo ?? undefined,
       })
       if (!response.ok) {
         const problem: components['schemas']['ApiError'] = await response.json()
@@ -51,7 +50,7 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
       form.reset()
       setFieldVersion(version => version + 1)
       validation.reset()
-      startDemoAccount(result.user)
+      startAccount(result.user)
       router.push(returnTo && result.returnTo === returnTo ? returnTo : '/profile')
     } catch {
       setError('Не удалось выполнить вход. Попробуйте ещё раз.')
@@ -69,11 +68,10 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
           <p>{error}</p>
         </div>
       )}
-      <form className={styles.form} noValidate onSubmit={submit} onBlur={validation.onBlur} onChange={validation.onChange} aria-busy={pending}>
+      <form method="post" className={styles.form} noValidate onSubmit={submit} onBlur={validation.onBlur} onChange={validation.onChange} aria-busy={pending}>
         <EmailField error={validation.errors.email} />
         <PasswordField key={fieldVersion} name="password" label="Пароль" placeholder="Введите пароль" error={validation.errors.password} />
         <button className={`${shared.primary} ${styles.submit}`} type="submit" disabled={pending}>{pending ? 'Входим…' : 'Войти'}</button>
-        <Link href={`/forgot-password${returnQuery}`}>Забыли пароль?</Link>
         <Link href={`/register${returnQuery}`}>Создать аккаунт</Link>
       </form>
     </>

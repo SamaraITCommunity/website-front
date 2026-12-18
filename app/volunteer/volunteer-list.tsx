@@ -3,28 +3,25 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { formatDate, shortDate } from '../../lib/event-date'
-import { taskDuration, taskTarget, type VolunteerTask } from '../../lib/volunteer'
+import { taskDuration, taskTarget, taskTargets, type VolunteerTaskCard } from '../../lib/volunteer'
 import { Arrow } from '../arrow'
 import { EventFilter } from '../events/event-filter'
 import shared from '../site.module.css'
 import styles from './volunteer.module.css'
 
-function taskFormat(task: VolunteerTask) {
+function taskFormat(task: VolunteerTaskCard) {
   if (task.format === 'online') return 'Онлайн'
   if (task.format === 'offline') return 'Офлайн'
   return 'Проект'
 }
 
-export function VolunteerList({ tasks }: { tasks: readonly VolunteerTask[] }) {
+export function VolunteerList({ tasks }: { tasks: readonly VolunteerTaskCard[] }) {
   const [target, setTarget] = useState('')
   const [skill, setSkill] = useState('')
-  const targets = [...new Map(tasks.flatMap(task => {
-    const option = taskTarget(task)
-    return option ? [option] : []
-  }))]
+  const targets = [...new Map(tasks.flatMap(taskTargets))]
   const skills = [...new Map(tasks.flatMap(task => task.skills.map(item => [item.id, item.label] as const)))]
   const visible = tasks.filter(task =>
-    (!target || taskTarget(task)?.[0] === target)
+    (!target || taskTargets(task).some(([id]) => id === target))
     && (!skill || task.skills.some(item => item.id === skill)),
   )
 
@@ -48,7 +45,7 @@ export function VolunteerList({ tasks }: { tasks: readonly VolunteerTask[] }) {
             </article>
           ))}
         </div>
-      ) : <p className={styles.empty} role="status">По выбранным фильтрам задач нет.</p>}
+      ) : <p className={styles.empty} role="status">{tasks.length ? 'По выбранным фильтрам задач нет.' : 'Открытых задач пока нет.'}</p>}
     </>
   )
 }

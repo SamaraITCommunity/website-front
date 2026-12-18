@@ -40,18 +40,24 @@
 .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .partners { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .person { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 12px; }
+.person:not([data-has-photo]) { grid-template-columns: minmax(0, 1fr); }
+.person { scroll-margin-top: 20px; }
 .person img { width: 88px; height: 88px; border-radius: 6px; object-fit: cover; }
 .person div { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .partner { justify-items: stretch; }
 .partner img { width: 100%; height: 75px; padding-block: 8px; object-fit: contain; border-radius: 5px; background: white; }
 .partner h3 { font-size: 15px; overflow-wrap: anywhere; }
+.scheduleDay { display: grid; gap: 12px; }
+.scheduleDay > h3 { font-size: 19px; }
 .schedule { margin: 0; padding-block: 16px; gap: 0; list-style: none; justify-items: stretch; }
-.schedule li { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 15px; padding-block: 12px; }
-.schedule li + li, .faq div + div { border-top: 1px solid var(--line); }
-.schedule li > div { display: grid; gap: 7px; }
+.schedule > li { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 15px; padding-block: 12px; }
+.schedule > li + li, .faq div + div { border-top: 1px solid var(--line); }
+.schedule > li > div { display: grid; gap: 7px; }
 .schedule time { color: var(--link); font-size: 14px; font-weight: 700; }
-.schedule h3 { font-size: 21px; }
-.schedule .speakerName { color: var(--text); font-weight: 600; }
+.schedule h4 { font-size: 21px; margin: 0; }
+.scheduleTime { color: var(--link); }
+.scheduleSpeakers, .speakerLinks { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; margin: 0; padding: 0; }
+.scheduleSpeakers a { color: var(--text); font-weight: 600; }
 .faq { gap: 0; justify-items: stretch; padding-block: 14px; }
 .faq > div { display: grid; gap: 6px; padding-block: 10px; }
 .meetupCover { display: block; width: 100%; height: clamp(140px, 18vw, 176px); border-radius: 6px; object-fit: cover; }
@@ -86,7 +92,13 @@
   .threeColumns, .people, .team { grid-template-columns: 1fr; gap: 12px; }
   .partners { gap: 12px; }
   .partner img { height: 65px; padding-block: 3px; }
-  .person img { width: 70px; height: 70px; }
-  .schedule li { grid-template-columns: 1fr; gap: 6px; }
+  .person:not([data-has-photo]) { grid-template-columns: minmax(0, 1fr); }
+.person { scroll-margin-top: 20px; }
+.person img { width: 70px; height: 70px; }
+  .schedule > li { grid-template-columns: 1fr; gap: 6px; }
   .schedule h3 { font-size: 18px; }
 }
+
+.markdown { display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.markdown :is(ul, ol) { padding-inline-start: 22px; }
+.markdown pre { max-width: 100%; overflow: auto; }

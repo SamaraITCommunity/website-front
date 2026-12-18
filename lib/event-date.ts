@@ -10,10 +10,14 @@ export function formatDate(value: string | null, formatter = date) {
   return value ? formatter.format(new Date(value)).replace(/\sг\.$/, '').replace(/\.$/, '') : 'Дата уточняется'
 }
 
+export function formatTime(value: string) {
+  return time.format(new Date(value))
+}
+
 export function eventTime(event: EventCard) {
   if (!event.startsAt) return null
-  const start = time.format(new Date(event.startsAt))
-  return event.endsAt ? `${start}–${time.format(new Date(event.endsAt))}` : start
+  const start = formatTime(event.startsAt)
+  return event.endsAt ? `${start}–${formatTime(event.endsAt)}` : start
 }
 
 

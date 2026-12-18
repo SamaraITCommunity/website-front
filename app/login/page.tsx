@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { loginReturnPath } from '../../lib/login-mock'
+import { loginReturnPath } from '../../lib/login-return'
 import { PageHero } from '../page-hero'
 import { LoginForm } from './login-form'
 import styles from './login.module.css'

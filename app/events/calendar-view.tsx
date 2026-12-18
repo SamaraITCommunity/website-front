@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react'
 import { EventTile } from '../event-tile'
 import { HeadingMotif } from '../heading-motif'
-import { eventsInMonth, eventsOnDay, monthGrid, shiftMonth } from '../../lib/calendar'
+import { eventsOnDay, monthGrid, shiftMonth } from '../../lib/calendar'
 import { eventTime } from '../../lib/event-date'
 import type { EventCard } from '../../lib/events'
 import styles from './calendar.module.css'
@@ -106,35 +106,37 @@ function CalendarMonthPicker({ month, onSelect }: { month: string; onSelect: (mo
   )
 }
 
-export function CalendarView({ events, initialMonth, today }: {
+export function CalendarView({ events, month, today, onMonthChange, pending }: {
   events: readonly EventCard[]
-  initialMonth: string
+  month: string
   today: string
+  onMonthChange: (month: string) => void
+  pending: boolean
 }) {
-  const [month, setMonth] = useState(initialMonth)
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selection, setSelection] = useState<{ month: string; date: string } | null>(null)
+  const selected = selection?.month === month ? selection.date : null
 
-  const monthEvents = eventsInMonth(events, month)
   const dates = monthGrid(month).map(date => ({
     date,
-    events: date ? eventsOnDay(monthEvents, date) : [],
+    events: date ? eventsOnDay(events, date) : [],
   }))
   const active = selected
     ? dates.find(day => day.date === selected)
     : dates.find(day => day.date === today) ?? dates.find(day => day.events.length) ?? dates.find(day => day.date)
 
   function setVisibleMonth(next: string) {
-    setMonth(next)
-    setSelected(null)
+    if (next === month || pending) return
+    onMonthChange(next)
+    setSelection(null)
   }
 
   return (
     <>
       <section className={styles.calendar} aria-label={`Календарь событий, ${monthTitle(month)}`}>
         <div className={styles.toolbar}>
-          <button type="button" className={styles.monthArrow} aria-label="Предыдущий месяц" disabled={month === '1000-01'} onClick={() => setVisibleMonth(shiftMonth(month, -1))}><span aria-hidden="true">‹</span></button>
+          <button type="button" className={styles.monthArrow} aria-label="Предыдущий месяц" aria-disabled={pending || month === '1000-01'} onClick={() => setVisibleMonth(shiftMonth(month, -1))}><span aria-hidden="true">‹</span></button>
           <CalendarMonthPicker month={month} onSelect={setVisibleMonth} />
-          <button type="button" className={styles.monthArrow} aria-label="Следующий месяц" disabled={month === '9999-12'} onClick={() => setVisibleMonth(shiftMonth(month, 1))}><span aria-hidden="true">›</span></button>
+          <button type="button" className={styles.monthArrow} aria-label="Следующий месяц" aria-disabled={pending || month === '9999-12'} onClick={() => setVisibleMonth(shiftMonth(month, 1))}><span aria-hidden="true">›</span></button>
         </div>
         <div className={styles.days} aria-hidden="true">
           {weekdays.map(day => <span key={day}>{day}</span>)}
@@ -145,7 +147,7 @@ export function CalendarView({ events, initialMonth, today }: {
               aria-pressed={active?.date === date}
               aria-current={date === today ? 'date' : undefined}
               aria-label={`${dayTitle(date)} · ${countTitle(dayEvents.length)}`}
-              onClick={() => setSelected(date)}
+              onClick={() => setSelection({ month, date })}
             >
               <span className={styles.dayNumber}>{Number(date.slice(-2))}</span>
               <span className={styles.markers} aria-hidden="true">
