@@ -1,7 +1,7 @@
-import type { EventCard } from '../lib/events'
-import { archiveDate, eventTime, formatDate, shortDate } from '../lib/event-date'
-import { DestinationLink } from './destination-link'
-import styles from './site.module.css'
+import type { EventCard } from '../../lib/events'
+import { archiveDate, eventTime, formatDate, shortDate } from '../../lib/event-date'
+import { DestinationLink } from '../ui/destination-link'
+import styles from '../../styles/site.module.css'
 
 export function EventTile({ event, listing = false, archived = false, calendar = false }: { event: EventCard; listing?: boolean; archived?: boolean; calendar?: boolean }) {
   const partner = event.organizer === 'partner'

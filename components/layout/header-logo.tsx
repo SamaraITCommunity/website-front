@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import { pieces } from './preloader-pieces'
-import styles from './site.module.css'
+import { pieces } from './preloader/preloader-pieces'
+import styles from '../../styles/site.module.css'
 
 export function HeaderLogo() {
   return (

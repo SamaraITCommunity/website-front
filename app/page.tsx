@@ -1,11 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { homeMock } from '../lib/home'
-import styles from './site.module.css'
-import { HeadingMotif } from './heading-motif'
-import { Arrow } from './arrow'
-import { DestinationLink, destinationHref } from './destination-link'
-import { EventTile } from './event-tile'
+import styles from '../styles/site.module.css'
+import { HeadingMotif } from '../components/ui/heading-motif'
+import { Arrow } from '../components/ui/arrow'
+import { DestinationLink, destinationHref } from '../components/ui/destination-link'
+import { EventTile } from '../components/events/event-tile'
 import { eventTime, formatDate } from '../lib/event-date'
 
 const projectLinks: Record<string, string> = {

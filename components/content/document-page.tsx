@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PixelMark, conversationPixels } from './pixel-mark'
+import { PixelMark, conversationPixels } from '../ui/pixel-mark'
 import styles from './document-page.module.css'
 
 const privacyPixels = [

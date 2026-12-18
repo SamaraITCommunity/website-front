@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { conferenceDemo } from '../../../lib/conference'
 import { sitcEvents } from '../../../lib/events'
-import { ConferenceDetail, EventDate, EventSection } from './conference-detail'
-import styles from './event-detail.module.css'
+import { ConferenceDetail, EventDate, EventSection } from '../../../components/events/detail/conference-detail'
+import styles from '../../../components/events/detail/event-detail.module.css'
 
 const detailEvents = [...sitcEvents, conferenceDemo]
 const engineeringProgram = [

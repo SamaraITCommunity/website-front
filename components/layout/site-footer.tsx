@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { Arrow } from './arrow'
+import { Arrow } from '../ui/arrow'
 import { SiteSectionLinks } from './site-navigation'
-import styles from './site.module.css'
+import styles from '../../styles/site.module.css'
 
 const socialLinks = [
   ['https://t.me/samara_it', 'Telegram'],

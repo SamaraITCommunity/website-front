@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { MyApplications } from './my-applications'
+import { MyApplications } from '../../../components/profile/my-applications'
 
 export const metadata: Metadata = { title: 'Мои заявки · SITC', robots: { index: false, follow: false } }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { pendingRegistration } from '../../lib/registration-mock'
 import { loginReturnPath } from '../../lib/login-mock'
-import { RegistrationFlow } from './registration-flow'
+import { RegistrationFlow } from '../../components/auth/registration-flow'
 
 export const metadata: Metadata = { title: 'Создать аккаунт · SITC' }
 

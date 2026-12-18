@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { formatDate, shortDate } from '../../lib/event-date'
 import { taskDuration, taskTarget, type VolunteerTask } from '../../lib/volunteer'
-import { Arrow } from '../arrow'
+import { Arrow } from '../ui/arrow'
 import { EventFilter } from '../events/event-filter'
-import shared from '../site.module.css'
+import shared from '../../styles/site.module.css'
 import styles from './volunteer.module.css'
 
 function taskFormat(task: VolunteerTask) {

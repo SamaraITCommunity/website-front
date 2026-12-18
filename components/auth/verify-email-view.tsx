@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import type { components } from '../../lib/api-schema'
 import { saveDemoAccount } from '../../lib/demo-account'
-import { PageHero } from '../page-hero'
-import styles from '../login/login.module.css'
-import { TerminalMark } from '../login/terminal-mark'
-import { MailMark } from '../register/mail-mark'
-import shared from '../site.module.css'
+import { PageHero } from '../content/page-hero'
+import styles from './login.module.css'
+import { TerminalMark } from '../ui/terminal-mark'
+import { MailMark } from '../ui/mail-mark'
+import shared from '../../styles/site.module.css'
 
 export function VerifyEmailView({ token, email }: { token: string | null; email: string | null }) {
   const router = useRouter()

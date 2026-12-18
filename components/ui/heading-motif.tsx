@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import styles from './site.module.css'
+import styles from '../../styles/site.module.css'
 
 // The brandbook's zero-degree forms. Digits are the palette indices.
 const shapes = [

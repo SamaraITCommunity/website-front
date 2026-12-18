@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { volunteerTasks } from '../../lib/volunteer'
-import { VolunteerHero } from './volunteer-hero'
-import { VolunteerList } from './volunteer-list'
-import styles from './volunteer.module.css'
+import { VolunteerHero } from '../../components/volunteer/volunteer-hero'
+import { VolunteerList } from '../../components/volunteer/volunteer-list'
+import styles from '../../components/volunteer/volunteer.module.css'
 
 export const metadata: Metadata = { title: 'Волонтёрам · SITC' }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { pendingRegistration } from '../../lib/registration-mock'
-import { VerifyEmailView } from './verify-email-view'
+import { VerifyEmailView } from '../../components/auth/verify-email-view'
 
 export const metadata: Metadata = {
   title: 'Подтверждение почты · SITC',

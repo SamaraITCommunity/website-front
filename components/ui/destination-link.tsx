@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import type { components } from '../lib/api-schema'
+import type { components } from '../../lib/api-schema'
 import { Arrow } from './arrow'
 
 type Destination = components['schemas']['Destination']

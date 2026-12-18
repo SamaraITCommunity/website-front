@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { volunteerTasks } from '../../../../lib/volunteer'
-import { ApplicationFlow } from '../../../applications/application-form'
+import { ApplicationFlow } from '../../../../components/applications/application-form'
 
 export default async function ApplyPage({ params }: PageProps<'/volunteer/[id]/apply'>) {
   const { id } = await params

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { archivedEvents, readEventFilters, upcomingEvents } from '../../lib/events'
 import { isMonth, samaraDate } from '../../lib/calendar'
-import { CalendarMark } from './calendar-mark'
-import { EventsTabs } from './events-tabs'
-import styles from './events.module.css'
-import { PageHero } from '../page-hero'
+import { CalendarMark } from '../../components/ui/calendar-mark'
+import { EventsTabs } from '../../components/events/events-tabs'
+import styles from '../../components/events/events.module.css'
+import { PageHero } from '../../components/content/page-hero'
 
 export const metadata: Metadata = { title: 'События · SITC' }
 

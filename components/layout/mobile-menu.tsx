@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Arrow } from './arrow'
+import { Arrow } from '../ui/arrow'
 import { siteLinks } from './site-navigation'
-import { PixelMark, conversationPixels } from './pixel-mark'
+import { PixelMark, conversationPixels } from '../ui/pixel-mark'
 import styles from './mobile-menu.module.css'
-import header from './site.module.css'
+import header from '../../styles/site.module.css'
 
 const links = [
   ['/', 'Главная'],

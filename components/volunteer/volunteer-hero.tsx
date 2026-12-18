@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { PageHero } from '../page-hero'
+import { PageHero } from '../content/page-hero'
 
-import { DialogMark } from '../dialog-mark'
+import { DialogMark } from '../ui/dialog-mark'
 
 export function VolunteerHero({ title, children }: { title: string; children: ReactNode }) {
   return (

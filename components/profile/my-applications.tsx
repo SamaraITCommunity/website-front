@@ -2,15 +2,15 @@
 
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
-import { withdrawApplication, type ApplicationKind, type DemoApplication } from '../../../lib/applications'
-import { saveDemoAccount, useDemoAccount } from '../../../lib/demo-account'
-import { eventYear, formatDate } from '../../../lib/event-date'
-import { Arrow } from '../../arrow'
-import styles from '../../applications/applications.module.css'
-import { PageHero } from '../../page-hero'
-import { TerminalMark } from '../../login/terminal-mark'
-import shared from '../../site.module.css'
-import { AccountNav } from '../account-nav'
+import { withdrawApplication, type ApplicationKind, type DemoApplication } from '../../lib/applications'
+import { saveDemoAccount, useDemoAccount } from '../../lib/demo-account'
+import { eventYear, formatDate } from '../../lib/event-date'
+import { Arrow } from '../ui/arrow'
+import styles from '../applications/applications.module.css'
+import { PageHero } from '../content/page-hero'
+import { TerminalMark } from '../ui/terminal-mark'
+import shared from '../../styles/site.module.css'
+import { AccountNav } from './account-nav'
 
 const statusLabels: Record<DemoApplication['status'], string> = {
   pending: 'На рассмотрении',

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { conferenceDemo } from '../../../lib/conference'
-import { ApplicationFlow } from '../../applications/application-form'
+import { ApplicationFlow } from '../../../components/applications/application-form'
 
 export const metadata: Metadata = { title: 'Заявка спикера · SITC' }
 

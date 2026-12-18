@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { EventTile } from '../event-tile'
-import { HeadingMotif } from '../heading-motif'
+import { EventTile } from './event-tile'
+import { HeadingMotif } from '../ui/heading-motif'
 import { eventMonth, eventYear } from '../../lib/event-date'
 import type { EventCard } from '../../lib/events'
 import styles from './events.module.css'

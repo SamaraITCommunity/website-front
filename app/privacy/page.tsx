@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { Arrow } from '../arrow'
-import { DocumentPage } from '../document-page'
+import { Arrow } from '../../components/ui/arrow'
+import { DocumentPage } from '../../components/content/document-page'
 
 const title = 'Политика конфиденциальности'
 

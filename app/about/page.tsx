@@ -1,11 +1,11 @@
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { aboutMock } from '../../lib/about'
-import { DialogMark } from '../dialog-mark'
-import { DestinationLink } from '../destination-link'
-import { HeadingMotif } from '../heading-motif'
-import { PageHero } from '../page-hero'
-import styles from './about.module.css'
+import { DialogMark } from '../../components/ui/dialog-mark'
+import { DestinationLink } from '../../components/ui/destination-link'
+import { HeadingMotif } from '../../components/ui/heading-motif'
+import { PageHero } from '../../components/content/page-hero'
+import styles from '../../components/about/about.module.css'
 
 export const metadata: Metadata = {
   title: 'О SITC · IT-сообщество Самары',

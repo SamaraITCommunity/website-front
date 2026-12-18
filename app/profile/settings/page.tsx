@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SettingsView } from './settings-view'
+import { SettingsView } from '../../../components/profile/settings-view'
 
 export const metadata: Metadata = { title: 'Настройки аккаунта · SITC', robots: { index: false, follow: false } }
 

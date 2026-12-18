@@ -3,11 +3,11 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { archiveDate, eventTime, formatDate } from '../../lib/event-date'
 import { archivedEvents, upcomingEvents, type EventCard } from '../../lib/events'
-import { Arrow } from '../arrow'
-import { destinationHref } from '../destination-link'
-import { PageHero } from '../page-hero'
-import { HeadingMotif } from '../heading-motif'
-import styles from './sitconf.module.css'
+import { Arrow } from '../../components/ui/arrow'
+import { destinationHref } from '../../components/ui/destination-link'
+import { PageHero } from '../../components/content/page-hero'
+import { HeadingMotif } from '../../components/ui/heading-motif'
+import styles from '../../components/sitconf/sitconf.module.css'
 
 export const metadata: Metadata = {
   title: 'SITConf · Конференции и митапы SITC',

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import '@fontsource-variable/inter'
-import './globals.css'
-import { Header } from './site-header'
-import { Footer } from './site-footer'
+import '../styles/globals.css'
+import { Header } from '../components/layout/site-header'
+import { Footer } from '../components/layout/site-footer'
 import { themeBootstrap } from '../lib/site-theme'
-import { Preloader, preloaderBootstrap } from './preloader'
-import { HeaderLogo } from './header-logo'
+import { Preloader, preloaderBootstrap } from '../components/layout/preloader/preloader'
+import { HeaderLogo } from '../components/layout/header-logo'
 
 export const metadata: Metadata = {
   title: 'SITC — IT-события и люди Самары',

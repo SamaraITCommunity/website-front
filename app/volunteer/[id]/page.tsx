@@ -2,11 +2,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { formatDate } from '../../../lib/event-date'
 import { approximateTaskDuration, taskTarget, volunteerTasks } from '../../../lib/volunteer'
-import { Arrow } from '../../arrow'
-import { HeadingMotif } from '../../heading-motif'
-import shared from '../../site.module.css'
-import { VolunteerHero } from '../volunteer-hero'
-import styles from '../volunteer.module.css'
+import { Arrow } from '../../../components/ui/arrow'
+import { HeadingMotif } from '../../../components/ui/heading-motif'
+import shared from '../../../styles/site.module.css'
+import { VolunteerHero } from '../../../components/volunteer/volunteer-hero'
+import styles from '../../../components/volunteer/volunteer.module.css'
 
 const shiftTime = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Samara' })
 const slots = new Intl.PluralRules('ru-RU')
