@@ -1,5 +1,8 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+import { loginReturnPath } from '../../lib/return-path'
+
 import { api } from '../../lib/api'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -14,7 +17,9 @@ import { useCredentialValidation } from './use-credential-validation'
 import shared from '../../styles/site.module.css'
 import { MailMark } from '../ui/mail-mark'
 
-export function RegistrationFlow({ returnTo }: { returnTo: string | null }) {
+export function RegistrationFlow() {
+  const query = useSearchParams()
+  const returnTo = loginReturnPath(query.get('returnTo'))
   const requestPending = useRef(false)
   const confirmationTitle = useRef<HTMLHeadingElement>(null)
   const [pending, setPending] = useState(false)

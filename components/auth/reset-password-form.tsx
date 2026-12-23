@@ -1,5 +1,8 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+import { loginReturnPath } from '../../lib/return-path'
+
 import { setAccount } from '../../lib/account'
 import { api } from '../../lib/api'
 import Link from 'next/link'
@@ -14,7 +17,10 @@ import { useCredentialValidation } from './use-credential-validation'
 import { MailMark } from '../ui/mail-mark'
 import shared from '../../styles/site.module.css'
 
-export function ResetPasswordForm({ token, returnTo }: { token: string | null; returnTo: string | null }) {
+export function ResetPasswordForm() {
+  const query = useSearchParams()
+  const returnTo = loginReturnPath(query.get('returnTo'))
+  const token = query.get('token')
   const requestPending = useRef(false)
   const doneTitle = useRef<HTMLHeadingElement>(null)
   const [pending, setPending] = useState(false)

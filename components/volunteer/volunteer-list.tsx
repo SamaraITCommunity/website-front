@@ -1,5 +1,6 @@
 'use client'
 
+import { taskPath } from '../../lib/static-path'
 import Link from 'next/link'
 import { useState } from 'react'
 import { formatDate, shortDate } from '../../lib/event-date'
@@ -44,7 +45,7 @@ export function VolunteerList({ tasks }: { tasks: readonly VolunteerTask[] }) {
               </div>
               <h2 className={styles.cardTitle}>{task.title}</h2>
               <p>{[taskTarget(task)?.[1], taskDuration(task.estimatedMinutes), ...task.skills.map(({ label }) => label.charAt(0).toUpperCase() + label.slice(1))].filter(Boolean).join(' · ')}</p>
-              <div className={shared.eventLink}><Link href={`/volunteer/${task.id}`}>Подробнее <Arrow /></Link></div>
+              <div className={shared.eventLink}><Link href={taskPath(task.id)}>Подробнее <Arrow /></Link></div>
             </article>
           ))}
         </div>

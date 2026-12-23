@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import { redirect, useSearchParams } from 'next/navigation'
 import { useContent } from '../../../lib/use-content'
 import { ServiceNotice } from '../../../components/layout/service-notice'
 import Link from 'next/link'
@@ -9,7 +9,12 @@ import { getEvent } from '../../../lib/content'
 import { EventDetail } from '../../../components/events/detail/conference-detail'
 
 export default function EventPage() {
-  const { slug } = useParams<{ slug: string }>()
+  const slug = useSearchParams().get('slug')
+  if (!slug || slug === '.' || slug === '..') redirect('/404')
+  return <Detail key={slug} slug={slug} />
+}
+
+function Detail({ slug }: { slug: string }) {
   const { data: event, retry } = useContent(getEvent, slug)
   useEffect(() => {
     document.title = event ? `${event.title} · SITC` : 'Событие · SITC'

@@ -1,8 +1,10 @@
 'use client'
 
+import { loginReturnPath } from '../../lib/return-path'
+
 import { api } from '../../lib/api'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { components } from '../../lib/api-schema'
@@ -12,7 +14,9 @@ import { EmailField, PasswordField } from './credential-fields'
 import { useCredentialValidation } from './use-credential-validation'
 import styles from './login.module.css'
 
-export function LoginForm({ returnTo }: { returnTo: string | null }) {
+export function LoginForm() {
+  const query = useSearchParams()
+  const returnTo = loginReturnPath(query.get('returnTo'))
   const router = useRouter()
   const pendingRequest = useRef(false)
   const [pending, setPending] = useState(false)

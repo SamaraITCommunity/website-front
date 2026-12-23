@@ -12,8 +12,8 @@ import { MobileMenu } from './mobile-menu'
 import { SiteSectionLinks } from './site-navigation'
 
 export function Header({ logo }: { logo: ReactNode }) {
-  const path = usePathname()
-  const account = useAccount(path !== '/about')
+  const path = usePathname().replace(/\/$/, '')
+  const account = useAccount(path !== '/about' && path !== '/404')
   const name = account?.profile.fullName?.split(/\s+/)[0] ?? 'Профиль'
   const photo = account?.profile.avatar
   const avatar = photo

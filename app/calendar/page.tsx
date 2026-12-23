@@ -1,12 +1,12 @@
-import { permanentRedirect } from 'next/navigation'
+'use client'
 
-export default async function CalendarRedirect({ searchParams }: PageProps<'/calendar'>) {
-  const query = new URLSearchParams()
-  for (const [name, value] of Object.entries(await searchParams)) {
-    if (name === 'period') continue
-    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
-      query.append(name, item)
-    }
-  }
-  permanentRedirect(query.size ? `/events?${query}` : '/events')
+import { useEffect } from 'react'
+
+export default function CalendarRedirect() {
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search)
+    query.delete('period')
+    window.location.replace('/events/' + (query.size ? '?' + query : ''))
+  }, [])
+  return <main><a href="/events/">События</a></main>
 }

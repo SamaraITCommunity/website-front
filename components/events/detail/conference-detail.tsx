@@ -1,3 +1,4 @@
+import { taskPath } from '../../../lib/static-path'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -125,7 +126,7 @@ export function EventDetail({ event }: { event: components['schemas']['EventDeta
         {event.materials.map(item => <p key={item.url}><ExternalLink href={item.url}>{item.title}</ExternalLink></p>)}
       </EventSection>}
       {event.volunteerTasks.length > 0 && <EventSection id="tasks" title="Волонтёрам">
-        {event.volunteerTasks.map(task => <p key={task.id}><Link href={`/volunteer/${encodeURIComponent(task.id)}`}>{task.title}</Link></p>)}
+        {event.volunteerTasks.map(task => <p key={task.id}><Link href={taskPath(task.id)}>{task.title}</Link></p>)}
       </EventSection>}
       {event.faq.length > 0 && <EventSection id="faq" title="Частые вопросы">
         {event.faq.map(item => <details className={styles.panel} key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}

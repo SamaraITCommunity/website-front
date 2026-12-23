@@ -1,8 +1,9 @@
 'use client'
 
+
 import { api } from '../../lib/api'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import type { components } from '../../lib/api-schema'
 import { setAccount, validAccount } from '../../lib/account'
@@ -12,7 +13,9 @@ import { TerminalMark } from '../ui/terminal-mark'
 import { MailMark } from '../ui/mail-mark'
 import shared from '../../styles/site.module.css'
 
-export function VerifyEmailView({ token }: { token: string | null }) {
+export function VerifyEmailView() {
+  const query = useSearchParams()
+  const token = query.get('token')
   const router = useRouter()
   const [email, setEmail] = useState('')
   const request = useRef(false)

@@ -1,6 +1,7 @@
 'use client'
 
-import { useParams } from 'next/navigation'
+import { taskPath } from '../../../lib/static-path'
+import { redirect, useSearchParams } from 'next/navigation'
 import { useContent } from '../../../lib/use-content'
 import { ServiceNotice } from '../../../components/layout/service-notice'
 import { getTask } from '../../../lib/content'
@@ -18,7 +19,12 @@ const slots = new Intl.PluralRules('ru-RU')
 
 
 export default function VolunteerTaskPage() {
-  const { id } = useParams<{ id: string }>()
+  const id = useSearchParams().get('id')
+  if (!id || id === '.' || id === '..') redirect('/404')
+  return <Detail key={id} id={id} />
+}
+
+function Detail({ id }: { id: string }) {
   const { data: task, retry } = useContent(getTask, id)
   if (task === undefined) return <main className="unavailable"><h1>Задача волонтёра</h1></main>
   if (!task) return (
@@ -66,7 +72,7 @@ export default function VolunteerTaskPage() {
             {contact?.name && <li>Координатор · {contact.name}</li>}
           </ul>
           {contact?.email && <a className={styles.textLink} href={`mailto:${contact.email}`}>Связаться с координатором <Arrow /></a>}
-          {task.applicationStatus === 'open' && <Link className={`${shared.primary} ${styles.applyButton}`} href={`/volunteer/${task.id}/apply`}>Откликнуться</Link>}
+          {task.applicationStatus === 'open' && <Link className={`${shared.primary} ${styles.applyButton}`} href={taskPath(task.id, true)}>Откликнуться</Link>}
         </section>
       </div>
     </main>

@@ -1,6 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useSearchParams } from 'next/navigation'
+
+import { Suspense, type ReactNode } from 'react'
 import { useContent } from '../../lib/use-content'
 import { ServiceNotice } from '../layout/service-notice'
 import { getEvents } from '../../lib/content'
@@ -24,7 +26,13 @@ function Intro({ children }: { children?: ReactNode }) {
   )
 }
 
-export function EventsView({ params }: { params: Awaited<PageProps<'/events'>['searchParams']> }) {
+export function EventsView() {
+  return <Suspense fallback={<Intro />}><FilteredEvents /></Suspense>
+}
+
+function FilteredEvents() {
+  const query = useSearchParams()
+  const params = Object.fromEntries(query)
   const { data, retry } = useContent(getEvents)
   if (data === undefined) return <Intro />
   if (!data) return <><ServiceNotice retry={retry} message="Не удалось загрузить события." /><Intro /></>

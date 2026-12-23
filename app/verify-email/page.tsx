@@ -7,7 +7,6 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 }
 
-export default async function VerifyEmailPage({ searchParams }: PageProps<'/verify-email'>) {
-  const { token } = await searchParams
-  return <VerifyEmailView token={typeof token === 'string' ? token : null} />
+export default function VerifyEmailPage() {
+  return <VerifyEmailView />
 }

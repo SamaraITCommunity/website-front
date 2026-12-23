@@ -21,10 +21,10 @@ export function ServiceNotice({ message, retry }: { message?: string; retry?: ()
 type Notice = PageError & { source: 'page' | 'account' | 'request' }
 
 export function NoticeProvider({ children }: { children: ReactNode }) {
-  const path = usePathname()
+  const path = usePathname().replace(/\/$/, '')
   const unavailable = useAccountUnavailable()
   const needsAccount = path === '/profile' || path.startsWith('/profile/')
-    || path === '/speaker/apply' || /^\/volunteer\/[^/]+\/apply$/.test(path)
+    || path === '/speaker/apply' || path === '/volunteer/apply'
   const [accountDismissed, setAccountDismissed] = useState(false)
   const [page, setPage] = useState<PageError | null>(null)
   const [request, setRequest] = useState('')

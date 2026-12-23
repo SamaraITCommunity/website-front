@@ -10,6 +10,6 @@ const allowedDevOrigins = Object.values(networkInterfaces()).flatMap(addresses =
     .map(({ address }) => address),
 )
 
-const config: NextConfig = { allowedDevOrigins }
+const config: NextConfig = { allowedDevOrigins, output: 'export', trailingSlash: true, images: { unoptimized: true } }
 
 export default config

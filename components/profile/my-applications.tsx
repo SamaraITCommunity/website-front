@@ -1,5 +1,7 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'
 import { applicationHeaders, listApplications, type ApplicationKind, type Application } from '../../lib/applications'
@@ -53,7 +55,13 @@ function ApplicationCard({ item, onWithdraw }: { item: Application; onWithdraw: 
   )
 }
 
-export function MyApplications({ initialKind }: { initialKind: ApplicationKind }) {
+export function MyApplications() {
+  const query = useSearchParams()
+  const kind = query.get('type') === 'speaker' ? 'speaker' : 'volunteer'
+  return <ApplicationList key={kind} initialKind={kind} />
+}
+
+function ApplicationList({ initialKind }: { initialKind: ApplicationKind }) {
   const account = useAccount()
   const unavailable = useAccountUnavailable()
   const [kind, setKind] = useState(initialKind)

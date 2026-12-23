@@ -16,12 +16,18 @@ function valid<K extends keyof Schema>(schema: K, value: unknown): value is Sche
   return validator.validate('sitc#/components/schemas/' + schema, value) === true
 }
 
+export class MissingResource extends Error {}
+
 async function read<K extends keyof Schema>(schema: K, path: string, signal: AbortSignal): Promise<Schema[K] | null> {
   try {
     const { data } = await publicApi.get<unknown>(path, { signal })
     if (valid(schema, data)) return data
   } catch (error) {
     if (axios.isCancel(error)) throw error
+    const detail = schema === 'EventDetail' || schema === 'VolunteerTaskDetail'
+    if (detail && axios.isAxiosError(error) && error.response?.status === 404) {
+      throw new MissingResource(path)
+    }
   }
   return null
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { taskPath } from '../../lib/static-path'
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
@@ -227,7 +228,7 @@ export function ApplicationFlow({ target, returnTo }: { target: FormTarget; retu
       <div className={`${styles.form} ${styles.shortForm}`}>
         <Link className={`${shared.primary} ${styles.submit}`} href={`/login${query}`}>Войти</Link>
         <Link className={styles.textLink} href={`/register${query}`}>Создать аккаунт</Link>
-        <Link className={styles.textLink} href={volunteer ? `/volunteer/${target.task.id}` : '/events'}>{volunteer ? 'Вернуться к задаче' : 'Вернуться к событиям'}</Link>
+        <Link className={styles.textLink} href={volunteer ? taskPath(target.task.id) : '/events'}>{volunteer ? 'Вернуться к задаче' : 'Вернуться к событиям'}</Link>
       </div>
     </main>
   )

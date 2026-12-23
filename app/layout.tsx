@@ -1,6 +1,6 @@
 import { NoticeProvider } from '../components/layout/service-notice'
 import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import '@fontsource-variable/inter'
 import '../styles/globals.css'
 import { Header } from '../components/layout/site-header'
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Preloader />
         <div className="container">
           <Header logo={<HeaderLogo />} />
-          <NoticeProvider>{children}</NoticeProvider>
+          <NoticeProvider><Suspense fallback={null}>{children}</Suspense></NoticeProvider>
           <Footer />
         </div>
       </body>

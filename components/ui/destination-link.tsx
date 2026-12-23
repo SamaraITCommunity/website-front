@@ -1,3 +1,4 @@
+import { staticPath } from '../../lib/static-path'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { components } from '../../lib/api-schema'
@@ -14,5 +15,5 @@ export function DestinationLink({ destination, children }: { destination: Destin
 }
 
 export function destinationHref(destination: Destination) {
-  return destination.type === 'internal' ? destination.path : destination.url
+  return destination.type === 'internal' ? staticPath(destination.path) : destination.url
 }

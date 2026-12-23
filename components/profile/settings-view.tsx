@@ -1,8 +1,9 @@
 'use client'
 
+
 import { api, checked } from '../../lib/api'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { setAccount, useAccount, useAccountUnavailable, type Account } from '../../lib/account'
@@ -185,7 +186,9 @@ function AccountSettings({ account, token }: { account: Account; token?: string 
   )
 }
 
-export function SettingsView({ token }: { token?: string }) {
+export function SettingsView() {
+  const query = useSearchParams()
+  const token = query.get('token') ?? undefined
   const account = useAccount()
   const unavailable = useAccountUnavailable()
   if (account) return <AccountSettings account={account} token={token} />

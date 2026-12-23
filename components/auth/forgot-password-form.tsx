@@ -1,5 +1,8 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+import { loginReturnPath } from '../../lib/return-path'
+
 import { api } from '../../lib/api'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -13,7 +16,9 @@ import { useCredentialValidation } from './use-credential-validation'
 import { MailMark } from '../ui/mail-mark'
 import shared from '../../styles/site.module.css'
 
-export function ForgotPasswordForm({ returnTo }: { returnTo: string | null }) {
+export function ForgotPasswordForm() {
+  const query = useSearchParams()
+  const returnTo = loginReturnPath(query.get('returnTo'))
   const requestPending = useRef(false)
   const confirmationTitle = useRef<HTMLHeadingElement>(null)
   const [submittedEmail, setSubmittedEmail] = useState('')
